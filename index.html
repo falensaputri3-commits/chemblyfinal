@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>CHEMBLY PENYETARAAN REAKSI KIMIA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,500&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --chalk-bg:#152219;
+  --chalk-bg-2:#1c3025;
+  --chalk-line:rgba(237,234,224,0.07);
+  --chalk-text:#EDEAE0;
+  --chalk-text-dim:#AEB8AC;
+  --paper:#EFE7D3;
+  --paper-2:#E6DCC3;
+  --ink:#2B2A25;
+  --ink-dim:#6b6656;
+  --amber:#E8963B;
+  --amber-dark:#B96F1F;
+  --amber-glow:#F2AE5C;
+  --good:#4E9F6E;
+  --good-bg:#DCEEDF;
+  --bad:#C4495C;
+  --bad-bg:#F3DCDF;
+  --rule:rgba(43,42,37,0.15);
+  --topbar-h:58px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;height:100%;}
+body{
+  background:var(--chalk-bg);
+  color:var(--chalk-text);
+  font-family:'Inter',sans-serif;
+  line-height:1.55;
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;}
+}
+h1,h2,h3{font-family:'Literata',serif;margin:0 0 0.4em 0;font-weight:700;}
+.serif-em{font-style:italic;font-weight:500;}
+
+/* ====== TOP BAR ====== */
+#topbar{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  height:var(--topbar-h);
+  background:rgba(21,34,25,0.92);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--chalk-line);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;
+  gap:12px;
+}
+.topbar-brand{
+  display:flex;align-items:center;gap:9px;
+  cursor:pointer;
+  text-decoration:none;
+  color:var(--chalk-text);
+  transition:color 0.2s ease;
+  border-radius:8px;
+  padding:4px 8px;
+  margin-left:-8px;
+  flex-shrink:0;
+}
+.topbar-brand:hover{color:var(--amber-glow);}
+.topbar-brand:hover .brand-icon{
+  filter:drop-shadow(0 0 6px rgba(232,150,59,0.7));
+  transform:scale(1.08);
+}
+.brand-icon{
+  font-size:22px;line-height:1;
+  transition:filter 0.2s ease,transform 0.2s ease;
+  flex-shrink:0;
+}
+.brand-name{
+  font-family:'Literata',serif;font-weight:700;font-size:20px;
+  letter-spacing:-0.01em;line-height:1;
+}
+.topbar-indicator{
+  font-family:'Space Mono',monospace;font-size:12px;
+  color:var(--chalk-text-dim);white-space:nowrap;
+}
+
+/* ====== SLIDE SYSTEM ====== */
+.slide-wrapper{
+  margin-top:var(--topbar-h);
+  flex:1;
+  display:flex;flex-direction:column;
+}
+.slide{
+  display:none;
+  flex-direction:column;
+  min-height:calc(100vh - var(--topbar-h));
+  animation:fadeSlide 0.35s ease both;
+}
+.slide.active{display:flex;}
+@keyframes fadeSlide{
+  from{opacity:0;transform:translateY(10px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+/* ====== NAV BAR (bottom) ====== */
+.nav-bar{
+  position:sticky;bottom:0;z-index:90;
+  background:rgba(21,34,25,0.95);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  border-top:1px solid var(--chalk-line);
+  padding:12px 20px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;
+}
+.nav-bar .nav-dots{
+  display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;
+}
+.nav-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:rgba(237,234,224,0.18);
+  cursor:pointer;transition:background 0.2s ease,transform 0.2s ease;
+}
+.nav-dot.active{background:var(--amber);transform:scale(1.35);}
+.nav-dot:hover:not(.active){background:rgba(237,234,224,0.4);}
+.btn-nav{
+  background:transparent;border:1px solid rgba(237,234,224,0.25);color:var(--chalk-text);
+  font-family:'Inter',sans-serif;font-size:13.5px;font-weight:600;
+  padding:9px 18px;border-radius:100px;cursor:pointer;
+  transition:border-color 0.2s ease,background 0.2s ease,opacity 0.2s ease;
+  white-space:nowrap;
+}
+.btn-nav:hover:not(:disabled){border-color:var(--amber);background:rgba(232,150,59,0.1);}
+.btn-nav:disabled{opacity:0.25;cursor:not-allowed;}
+.btn-nav.primary{background:var(--amber);border-color:var(--amber);color:#1a1206;font-weight:700;}
+.btn-nav.primary:hover:not(:disabled){background:var(--amber-glow);border-color:var(--amber-glow);}
+
+/* ====== SLIDE INNER LAYOUTS ====== */
+.slide-inner{
+  max-width:820px;margin:0 auto;width:100%;
+  padding:44px 24px 24px;
+  flex:1;
+}
+.slide-inner.wide{max-width:960px;}
+.slide-inner.centered{
+  display:flex;flex-direction:column;justify-content:center;
+  align-items:center;text-align:center;
+  padding:40px 24px 20px;
+}
+
+/* ====== SLIDE 1: COVER ====== */
+#slide1{
+  background:
+    radial-gradient(ellipse at 80% 10%,rgba(232,150,59,0.14),transparent 50%),
+    radial-gradient(ellipse at 8% 90%,rgba(59,111,224,0.10),transparent 45%),
+    var(--chalk-bg);
+}
+.cover-molgrid{
+  position:absolute;inset:0;pointer-events:none;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 5vw;opacity:0.45;z-index:0;
+}
+@media(max-width:700px){.cover-molgrid{display:none;}}
+.cover-kicker{
+  color:var(--amber);font-family:'Space Mono',monospace;font-size:12.5px;
+  letter-spacing:0.04em;margin-bottom:16px;display:flex;align-items:center;gap:10px;
+}
+.cover-kicker::before{content:'';width:24px;height:1px;background:var(--amber);}
+.cover-title{
+  font-family:'Literata',serif;font-weight:700;font-size:clamp(38px,7vw,66px);
+  line-height:1.02;color:var(--chalk-text);margin:0;letter-spacing:-0.01em;
+}
+.cover-subtitle{
+  font-size:clamp(16px,2.2vw,19px);color:var(--chalk-text-dim);
+  margin:12px 0 36px;font-weight:500;
+}
+.cover-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(232,150,59,0.1);border:1px solid rgba(232,150,59,0.3);
+  border-radius:100px;padding:7px 16px;font-size:13.5px;color:var(--amber);
+  font-family:'Space Mono',monospace;margin-bottom:32px;
+}
+.btn-start{
+  background:var(--amber);color:#1a1206;border:none;font-family:'Inter',sans-serif;font-weight:700;
+  font-size:16px;padding:15px 32px;border-radius:100px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:10px;
+  transition:transform 0.15s ease,background 0.15s ease,box-shadow 0.15s ease;
+  box-shadow:0 8px 24px -6px rgba(232,150,59,0.4);
+}
+.btn-start:hover{background:var(--amber-glow);transform:translateY(-2px);box-shadow:0 12px 28px -6px rgba(232,150,59,0.5);}
+.btn-start:active{transform:translateY(0);}
+
+/* ====== SLIDE 2: PETUNJUK ====== */
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:20px;}
+.guide-card{
+  background:rgba(0,0,0,0.18);border:1px solid var(--chalk-line);
+  border-radius:14px;padding:20px 22px;
+}
+.guide-icon{font-size:26px;margin-bottom:10px;}
+.guide-card h3{font-family:'Inter',sans-serif;font-size:14.5px;font-weight:700;color:var(--amber);margin:0 0 6px;}
+.guide-card p{margin:0;font-size:14px;color:var(--chalk-text-dim);line-height:1.55;}
+
+/* ====== SLIDE 3: CP & TP ====== */
+.cptp-card{
+  background:rgba(0,0,0,0.2);border:1px solid var(--chalk-line);
+  border-radius:16px;padding:28px 26px;margin-bottom:20px;
+}
+.cptp-card h2{
+  font-family:'Inter',sans-serif;font-size:12px;letter-spacing:0.05em;font-weight:700;
+  color:var(--amber);margin:0 0 12px;text-transform:uppercase;
+  display:flex;align-items:center;gap:8px;
+}
+.cptp-card p.capaian-text{color:var(--chalk-text);font-size:15.5px;line-height:1.65;margin:0;}
+.tujuan-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;}
+.tujuan-list li{display:flex;gap:14px;align-items:flex-start;}
+.tujuan-letter{
+  flex:none;width:26px;height:26px;border-radius:50%;border:1px solid rgba(232,150,59,0.5);
+  color:var(--amber);font-family:'Space Mono',monospace;font-size:12px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;margin-top:2px;
+}
+.tujuan-list p{margin:0;color:var(--chalk-text);font-size:15px;line-height:1.55;}
+
+/* ====== SLIDE 4: MATERI ====== */
+.paper{
+  background:var(--paper);color:var(--ink);border-radius:16px;padding:32px;
+  box-shadow:0 18px 40px -20px rgba(0,0,0,0.55);
+  background-image:repeating-linear-gradient(var(--paper) 0 27px,var(--rule) 27px 28px);
+  background-position:0 6px;
+}
+@media(max-width:600px){.paper{padding:20px 16px;}}
+.rules-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px 28px;}
+@media(max-width:640px){.rules-grid{grid-template-columns:1fr;}}
+.rule-item{display:flex;gap:14px;}
+.rule-num{
+  font-family:'Space Mono',monospace;font-weight:700;color:var(--amber-dark);
+  font-size:15px;flex:none;width:26px;padding-top:2px;
+}
+.rule-item h3{font-size:15.5px;margin-bottom:4px;color:var(--ink);}
+.rule-item p{margin:0;font-size:14px;color:var(--ink-dim);}
+
+/* ====== SLIDE 5 & 6: SIMULATOR ====== */
+.reaction-picker{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;}
+.pick-btn{
+  font-family:'Inter',sans-serif;font-size:13.5px;padding:8px 14px;border-radius:9px;
+  border:1px solid rgba(43,42,37,0.2);background:var(--paper-2);color:var(--ink);
+  cursor:pointer;transition:all 0.15s ease;
+}
+.pick-btn:hover{border-color:var(--amber-dark);}
+.pick-btn.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+.sim-panel{border:1px solid rgba(43,42,37,0.15);border-radius:12px;padding:22px;background:rgba(255,255,255,0.35);}
+.sim-eq-row{
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;
+  font-family:'Space Mono',monospace;font-size:19px;margin-bottom:6px;
+}
+.sim-eq-row .op{color:var(--ink-dim);padding:0 2px;}
+.sim-eq-row .arrow{color:var(--amber-dark);font-size:20px;padding:0 6px;}
+.sim-formula{color:var(--ink);}
+.stepper{display:inline-flex;align-items:center;gap:5px;vertical-align:middle;padding:2px 4px;border-radius:9px;transition:box-shadow .2s ease,background .2s ease;}
+.stepper .coef-val{min-width:20px;text-align:center;font-weight:700;color:var(--amber-dark);font-size:21px;}
+.stepper .arrows{display:inline-flex;flex-direction:column;gap:2px;}
+.stepper .arrows button{
+  width:26px;height:18px;border-radius:6px;border:1px solid rgba(43,42,37,0.25);
+  background:var(--paper);color:var(--ink);font-size:13px;line-height:1;cursor:pointer;padding:0;
+  display:flex;align-items:center;justify-content:center;font-family:'Inter',sans-serif;font-weight:700;
+}
+.stepper .arrows button:hover:not(:disabled){background:var(--amber);color:#fff;border-color:var(--amber);}
+.stepper .arrows button:disabled{opacity:.35;cursor:not-allowed;}
+.stepper .arrows button:active{transform:scale(0.92);}
+.stepper.focus{background:rgba(232,150,59,0.16);box-shadow:0 0 0 2px rgba(232,150,59,0.55);}
+.sim-molecules{
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+  gap:16px;min-height:100px;margin:18px 0 6px;padding:8px;
+}
+.balance-wrap{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start;margin-top:20px;}
+.balance-table{flex:1;min-width:220px;border-collapse:collapse;width:100%;}
+.balance-table caption{text-align:left;font-size:13px;color:var(--ink-dim);margin-bottom:8px;font-family:'Inter',sans-serif;}
+.balance-table th,.balance-table td{
+  text-align:center;padding:7px 8px;font-family:'Space Mono',monospace;font-size:14px;
+  border-bottom:1px solid rgba(43,42,37,0.12);
+}
+.balance-table th{color:var(--ink-dim);font-weight:600;font-size:12px;font-family:'Inter',sans-serif;}
+.balance-table td.el-name{text-align:left;font-family:'Inter',sans-serif;font-weight:600;}
+.row-ok td{color:var(--good);}
+.row-bad td{color:var(--bad);}
+.status-pill{flex:none;align-self:center;padding:14px 22px;border-radius:12px;text-align:center;min-width:160px;}
+.status-pill.balanced{background:var(--good-bg);color:#2C6B45;}
+.status-pill.pending{background:var(--bad-bg);color:#8B3444;}
+.status-pill .big{font-size:19px;font-weight:700;font-family:'Literata',serif;display:block;margin-bottom:2px;}
+.status-pill .small{font-size:12px;opacity:0.85;}
+
+/* ====== WIZARD SIMULATOR (slide 5) ====== */
+.wiz-progress{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:0;}
+.wiz-progress li{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-dim);padding:5px 11px 5px 6px;border-radius:100px;border:1px solid rgba(43,42,37,0.15);background:rgba(255,255,255,0.35);}
+.wiz-progress .n{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:11px;background:rgba(43,42,37,0.12);color:var(--ink);}
+.wiz-progress li.active{border-color:var(--amber-dark);background:rgba(232,150,59,0.16);color:var(--ink);font-weight:600;}
+.wiz-progress li.active .n{background:var(--amber-dark);color:#fff;}
+.wiz-progress li.done .n{background:var(--good);color:#fff;}
+.wiz-guide{background:var(--ink);color:var(--paper);border-radius:12px;padding:14px 18px;margin-bottom:14px;}
+.wiz-guide-tag{font-family:'Space Mono',monospace;font-size:11.5px;color:var(--amber-glow);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px;}
+.wiz-guide p{margin:0;font-size:15px;line-height:1.65;}
+.wiz-guide b{color:var(--amber-glow);}
+.dnd-board{display:flex;align-items:stretch;justify-content:center;gap:12px;flex-wrap:wrap;}
+.drop-zone{flex:1;min-width:230px;border:2px dashed rgba(43,42,37,0.3);border-radius:12px;padding:12px;background:rgba(255,255,255,0.3);transition:background .15s,border-color .15s;}
+.drop-zone.hover{background:rgba(232,150,59,0.2);border-color:var(--amber-dark);}
+.zone-label{font-size:12.5px;font-weight:600;color:var(--ink-dim);margin-bottom:8px;}
+.slots{display:flex;flex-wrap:wrap;gap:10px;min-height:92px;align-items:center;}
+.slot{width:104px;height:88px;border-radius:10px;border:1.5px dashed rgba(43,42,37,0.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(255,255,255,0.4);}
+.slot.filled{border-style:solid;border-color:var(--good);background:var(--good-bg);cursor:pointer;}
+.slot-empty{font-size:24px;color:rgba(43,42,37,0.3);}
+.dnd-arrow-slot{flex:0 0 96px;min-width:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px dashed rgba(43,42,37,0.3);border-radius:12px;background:rgba(255,255,255,0.3);font-size:28px;color:var(--amber-dark);padding:8px;text-align:center;}
+.dnd-arrow-slot.filled{border-style:solid;border-color:var(--good);background:var(--good-bg);cursor:pointer;}
+.dnd-arrow-slot small{font-size:11px;color:var(--ink-dim);font-family:'Inter',sans-serif;}
+.slot.op-slot{width:46px;}
+.chip.op-chip{width:86px;}
+.chip.op-chip .op-big{font-size:34px;line-height:1;color:var(--amber-dark);font-family:'Space Mono',monospace;}
+.seq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.ci-note{margin:12px 0;padding:12px 14px;border-radius:10px;background:rgba(232,150,59,.13);border-left:4px solid var(--amber-dark);font-size:14px;line-height:1.6;}
+.ci-note .ci-row{margin-top:6px;font-family:'Space Mono',monospace;font-size:14px;}
+.ci-coef{color:#B96F1F;font-weight:700;}.ci-idx{color:#2677B8;font-weight:700;}
+.tray{margin-top:14px;padding:12px;border-radius:12px;background:rgba(43,42,37,0.06);}
+.tray-items{display:flex;flex-wrap:wrap;gap:10px;min-height:88px;align-items:center;}
+.chip{width:104px;height:88px;border-radius:10px;border:1px solid rgba(43,42,37,0.25);background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;}
+.chip:hover{border-color:var(--amber-dark);}
+.chip.selected{box-shadow:0 0 0 3px var(--amber);border-color:var(--amber-dark);}
+.chip.dragging{opacity:.35;}
+.chip-label{font-family:'Space Mono',monospace;font-size:14px;color:var(--ink);}
+.drag-ghost{position:fixed;pointer-events:none;z-index:300;opacity:.92;transform:translate(-50%,-50%) scale(1.05);box-shadow:0 8px 22px rgba(0,0,0,.3);}
+.tray-empty{font-size:13px;color:var(--ink-dim);}
+.row-target td{background:rgba(232,150,59,0.14);}
+.wiz-feedback{margin-top:14px;padding:12px 16px;border-radius:10px;font-size:14.5px;line-height:1.6;border-left:4px solid;}
+.wiz-feedback.info{background:rgba(43,42,37,0.06);border-color:var(--ink-dim);color:var(--ink);}
+.wiz-feedback.warn{background:var(--bad-bg);border-color:var(--bad);color:#6E2A37;}
+.wiz-feedback.good{background:var(--good-bg);border-color:var(--good);color:#25593A;}
+.wiz-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center;}
+.wiz-actions button{font-family:'Inter',sans-serif;font-size:14px;padding:9px 18px;border-radius:100px;cursor:pointer;border:1px solid rgba(43,42,37,0.3);background:var(--paper-2);color:var(--ink);}
+.wiz-actions button:hover{border-color:var(--amber-dark);}
+.wiz-actions button.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+.wiz-actions button.primary:hover{background:var(--amber-dark);border-color:var(--amber-dark);}
+.wiz-actions .spacer{flex:1;}
+
+/* hero stage (slide 5) */
+.hero-stage{
+  background:rgba(0,0,0,0.18);border:1px solid var(--chalk-line);
+  border-radius:14px;padding:26px 22px 20px;
+}
+.hero-stage-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;}
+.hero-eq-label{color:var(--chalk-text-dim);font-size:13px;}
+.hero-status{
+  font-family:'Space Mono',monospace;font-size:12.5px;padding:5px 12px;
+  border-radius:100px;border:1px solid;transition:all 0.4s ease;
+}
+.hero-status.pending{color:#E7C88A;border-color:rgba(231,200,138,0.4);background:rgba(231,200,138,0.08);}
+.hero-status.balanced{color:#8FDCA9;border-color:rgba(143,220,169,0.5);background:rgba(143,220,169,0.1);}
+.eq-row{
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+  gap:10px;margin:24px 0 10px;font-family:'Space Mono',monospace;font-size:19px;
+}
+.eq-row .op{color:var(--chalk-text-dim);font-size:19px;padding:0 2px;}
+.eq-row .arrow{color:var(--amber);font-size:21px;padding:0 6px;}
+.coef{display:inline-block;min-width:0.7em;text-align:right;color:var(--amber);font-weight:700;transition:color 0.3s ease;}
+.formula{color:var(--chalk-text);}
+.sub{font-size:0.72em;vertical-align:sub;}
+.molecule-stage{
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+  gap:16px;min-height:100px;margin-top:14px;padding:10px 8px;
+}
+.mol-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;position:relative;padding:6px 8px;border-radius:10px;transition:background .25s,box-shadow .25s;}
+.mol-group.coef-changed{background:rgba(232,150,59,.12);box-shadow:0 0 0 2px rgba(232,150,59,.35);}
+.mol-group .molecule-icon{flex:0 0 auto;}
+.mol-plus{color:var(--chalk-text-dim);font-size:19px;margin:0 4px;}
+.mol-arrow{color:var(--amber);font-size:22px;margin:0 8px;}
+.molecule-icon{display:block;}
+.mol-pop{animation:popIn 0.45s cubic-bezier(.2,1.4,.4,1) both;}
+.mol-instance{display:inline-flex;align-items:center;justify-content:center;transition:transform .25s ease,opacity .25s ease;}
+.mol-group{max-width:100%;}
+@keyframes popIn{0%{transform:scale(0.2);opacity:0;}70%{transform:scale(1.12);opacity:1;}100%{transform:scale(1);opacity:1;}}
+.mol-out{animation:popOut 0.3s ease both;}
+@keyframes popOut{to{transform:scale(0.1);opacity:0;}}
+.hero-controls{display:flex;justify-content:center;margin-top:18px;}
+.btn-ghost{
+  background:transparent;border:1px solid rgba(237,234,224,0.3);color:var(--chalk-text);
+  font-family:'Inter',sans-serif;font-size:14px;padding:9px 18px;border-radius:100px;
+  cursor:pointer;transition:border-color 0.2s ease,background 0.2s ease;
+}
+.btn-ghost:hover{border-color:var(--amber);background:rgba(232,150,59,0.08);}
+
+/* before & after demo */
+.ba-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px;}
+@media(max-width:700px){.ba-grid{grid-template-columns:1fr;}}
+.ba-panel{
+  display:flex;flex-direction:column;background:rgba(0,0,0,0.18);
+  border:1px solid var(--chalk-line);border-radius:14px;padding:20px 16px 16px;
+  transition:opacity 0.4s ease;
+}
+.ba-panel.before{border-color:rgba(196,73,92,0.45);}
+.ba-panel.after{border-color:rgba(143,220,169,0.5);}
+.ba-tag{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:0.04em;text-transform:uppercase;}
+.ba-panel.before .ba-tag{color:#E59AA6;}
+.ba-panel.after .ba-tag{color:#8FDCA9;}
+.ba-panel .eq-row{font-size:18px;margin:16px 0 6px;}
+.ba-panel .molecule-stage{flex:1;gap:8px;min-height:90px;}
+.ba-panel .molecule-icon{width:50px;height:auto;}
+.ba-note{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:13.5px;line-height:1.5;}
+.ba-note.bad{background:rgba(196,73,92,0.14);color:#F0B3BC;}
+.ba-note.good{background:rgba(143,220,169,0.12);color:#A8E6BD;}
+
+/* konteks kehidupan sehari-hari di simulator */
+.ctx-card{
+  background:rgba(232,150,59,0.14);border-left:3px solid var(--amber-dark);
+  border-radius:0 10px 10px 0;padding:12px 16px;margin-bottom:18px;
+}
+.ctx-label{font-family:'Space Mono',monospace;font-size:11px;color:var(--amber-dark);letter-spacing:0.04em;text-transform:uppercase;margin-bottom:4px;}
+.ctx-title{font-family:'Literata',serif;font-weight:700;font-size:16px;color:var(--ink);margin-bottom:4px;}
+.ctx-desc{margin:0;font-size:14px;color:var(--ink-dim);line-height:1.55;}
+
+/* kotak materi (slide 4) */
+.box-gap{margin-bottom:20px;}
+.box-title{font-family:'Literata',serif;font-size:19px;font-weight:700;color:var(--ink);margin:0 0 8px;}
+.box-label{font-family:'Space Mono',monospace;font-size:11.5px;color:var(--amber-dark);letter-spacing:0.04em;margin-bottom:6px;}
+.box-text{margin:0;font-size:15px;color:var(--ink);line-height:1.7;}
+.steps-col{display:grid;grid-template-columns:1fr;gap:16px;}
+
+/* ====== SLIDE 7: LATIHAN SOAL ====== */
+.quiz-meta-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:8px;}
+.quiz-progress{font-family:'Space Mono',monospace;font-size:13px;color:var(--ink-dim);}
+.quiz-dots{display:flex;gap:6px;}
+.quiz-dot{width:8px;height:8px;border-radius:50%;background:rgba(43,42,37,0.18);}
+.quiz-dot.done{background:var(--amber-dark);}
+.quiz-dot.current{background:var(--ink);transform:scale(1.3);}
+.quiz-q h3{font-size:18px;margin-bottom:14px;}
+.quiz-eq{
+  font-family:'Space Mono',monospace;font-size:19px;text-align:center;
+  margin:20px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;
+}
+.quiz-input{
+  width:38px;text-align:center;font-family:'Space Mono',monospace;font-size:17px;font-weight:700;
+  border:1.5px solid rgba(43,42,37,0.3);border-radius:7px;padding:5px 2px;background:#fff;color:var(--ink);
+}
+.quiz-input:focus{outline:2px solid var(--amber);border-color:var(--amber);}
+.quiz-input.correct{border-color:var(--good);background:var(--good-bg);color:#2C6B45;}
+.quiz-input.wrong{border-color:var(--bad);background:var(--bad-bg);color:#8B3444;}
+.quiz-molecules{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px;min-height:70px;margin:6px 0 16px;}
+.quiz-actions{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap;}
+.btn-primary{
+  background:var(--ink);color:var(--paper);border:none;font-family:'Inter',sans-serif;font-weight:600;
+  font-size:14.5px;padding:11px 22px;border-radius:9px;cursor:pointer;transition:background 0.15s ease;
+}
+.btn-primary:hover{background:#000;}
+.btn-secondary{
+  background:transparent;border:1px solid rgba(43,42,37,0.3);color:var(--ink);font-family:'Inter',sans-serif;
+  font-weight:600;font-size:14.5px;padding:10px 20px;border-radius:9px;cursor:pointer;
+}
+.btn-secondary:hover{border-color:var(--ink);}
+.feedback-box{margin-top:14px;padding:14px 16px;border-radius:10px;font-size:14.5px;display:none;}
+.feedback-box.show{display:block;}
+.feedback-box.correct{background:var(--good-bg);color:#2C6B45;}
+.feedback-box.wrong{background:var(--bad-bg);color:#8B3444;}
+.feedback-box strong{display:block;font-family:'Literata',serif;font-size:15.5px;margin-bottom:3px;}
+
+/* ====== SLIDE 8: REKAP ====== */
+#slide7{
+  background:radial-gradient(ellipse at 50% 0%,rgba(232,150,59,0.12),transparent 60%),var(--chalk-bg);
+}
+.result-score{
+  font-family:'Literata',serif;font-size:clamp(64px,15vw,90px);font-weight:700;
+  color:var(--amber);line-height:1;
+}
+.result-denom{font-size:clamp(28px,6vw,40px);color:var(--chalk-text-dim);}
+.result-msg{font-size:16px;color:var(--chalk-text-dim);max-width:42ch;margin:12px auto 28px;line-height:1.65;}
+.result-dots{display:flex;gap:8px;justify-content:center;margin:16px 0;}
+.result-dot{width:12px;height:12px;border-radius:50%;background:rgba(237,234,224,0.15);}
+.result-dot.pass{background:var(--amber);}
+.result-dot.fail{background:rgba(196,73,92,0.5);}
+.btn-retry{
+  background:var(--amber);color:#1a1206;border:none;font-family:'Inter',sans-serif;font-weight:700;
+  font-size:15px;padding:13px 28px;border-radius:100px;cursor:pointer;
+  transition:background 0.15s ease,transform 0.15s ease;
+  display:inline-flex;align-items:center;gap:8px;
+}
+.btn-retry:hover{background:var(--amber-glow);transform:translateY(-1px);}
+
+/* ====== SECTION LABELS ====== */
+.section-tag{color:var(--amber);font-family:'Space Mono',monospace;font-size:12px;margin-bottom:8px;}
+.slide-heading{color:var(--chalk-text);font-size:clamp(22px,4vw,32px);margin-bottom:8px;}
+.slide-lede{color:var(--chalk-text-dim);font-size:15.5px;max-width:60ch;margin-bottom:28px;line-height:1.65;}
+
+.wiz-stage-task{margin:14px 0;}
+.task-card{padding:14px 16px;border:1px solid rgba(80,72,55,.2);border-radius:12px;background:rgba(255,255,255,.72);}
+.task-card strong{display:block;margin-bottom:8px;}
+.task-option{display:flex;align-items:center;gap:9px;margin:8px 0;padding:9px 10px;border:1px solid rgba(80,72,55,.18);border-radius:8px;cursor:pointer;}
+.task-option input{accent-color:#d88932;}
+.task-help{font-size:.9em;opacity:.78;margin:8px 0 0;}
+#wizNext:disabled{opacity:.45;cursor:not-allowed;}
+
+/* ====== PERBAIKAN: sentuh, responsif, input tabel ====== */
+button,input,label,select{touch-action:manipulation;}
+.slide{min-height:calc(100vh - var(--topbar-h));min-height:calc(100dvh - var(--topbar-h));}
+.wiz-guide{scroll-margin-top:calc(var(--topbar-h) + 10px);}
+.stepper{gap:6px;}
+.stepper.plain{padding:2px 6px;}
+.stepper .arrows button{width:40px;height:30px;font-size:16px;}
+.balance-wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;}
+.balance-table{min-width:0;}
+.count-input{width:76px;max-width:100%;min-height:42px;padding:6px;border:1.5px solid rgba(43,42,37,.35);border-radius:8px;text-align:center;font:700 16px 'Space Mono',monospace;background:#fff;color:var(--ink);}
+.count-input:focus{outline:2px solid var(--amber);border-color:var(--amber);}
+.count-input.ok{border-color:var(--good);background:var(--good-bg);}
+.count-input.bad{border-color:var(--bad);background:var(--bad-bg);}
+.quiz-input{width:62px;min-height:42px;font-size:17px;}
+.wiz-actions button,.btn-primary,.btn-secondary,.pick-btn{min-height:42px;}
+.chip,.slot{flex:0 0 auto;}
+.chip:focus-visible,.stepper button:focus-visible,.count-input:focus-visible{outline:3px solid var(--amber);outline-offset:2px;}
+@media(max-width:640px){
+  .balance-wrap{grid-template-columns:1fr;}
+  .status-pill{width:100%;min-width:0;}
+  .sim-panel{padding:14px 10px;}
+  .slide-inner{padding:28px 14px 20px;}
+  .dnd-arrow-slot{flex:1 1 100%;min-height:64px;}
+  .drop-zone{min-width:0;flex-basis:100%;}
+  .sim-eq-row,.quiz-eq{font-size:17px;row-gap:12px;}
+  .count-input{width:64px;}
+  .wiz-actions .spacer{display:none;}
+  .wiz-actions button{flex:1 1 auto;}
+}
+
+/* ====== REVISI: kartu konsep (slide 4) ====== */
+.concept-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;}
+.concept-card{
+  grid-column:span 2;background:var(--paper);color:var(--ink);border-radius:16px;
+  padding:20px 20px 22px;box-shadow:0 14px 30px -22px rgba(0,0,0,0.7);
+}
+.concept-card.wide{grid-column:span 3;}
+.cc-num{
+  display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;
+  background:var(--ink);color:var(--paper);font-family:'Space Mono',monospace;font-size:12.5px;font-weight:700;margin-bottom:10px;
+}
+.cc-title{font-family:'Literata',serif;font-size:17px;font-weight:700;color:var(--ink);margin:0 0 6px;}
+.cc-text{margin:0;font-size:14.5px;line-height:1.6;color:var(--ink);}
+.cc-eq{font-family:'Space Mono',monospace;font-size:20px;text-align:center;margin:10px 0 12px;padding:10px 6px;border-radius:10px;background:rgba(43,42,37,0.06);}
+.cc-big{font-family:'Space Mono',monospace;font-size:34px;text-align:center;margin:6px 0 12px;}
+.cc-legend{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14.5px;line-height:1.55;}
+.c-coef{color:#B96F1F;} .c-idx{color:#2677B8;}
+.cc-note{margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(232,150,59,.16);font-size:14px;line-height:1.55;}
+@media(max-width:760px){
+  .concept-card,.concept-card.wide{grid-column:span 6;}
+}
+
+/* ====== REVISI: molekul lebih besar, tanpa label ====== */
+.mol-instance .molecule-icon{width:calc(var(--mol-w,88px) * var(--k,1));height:auto;flex:none;}
+.mol-instance.half{width:calc(var(--mol-w,88px) * var(--k,1) / 2);overflow:hidden;justify-content:flex-start;}
+.sim-molecules{--mol-w:92px;gap:12px;min-height:130px;margin:16px 0 10px;}
+.quiz-molecules{--mol-w:72px;min-height:90px;}
+.stepper .coef-val{min-width:20px;white-space:nowrap;}
+
+/* ====== REVISI: panduan urutan unsur ====== */
+.order-tip{margin:0 0 10px;font-size:14.5px;line-height:1.7;color:var(--ink);}
+.order-tip b{color:var(--amber-dark);}
+.hint-box{margin-top:10px;padding:12px 14px;border-radius:10px;background:rgba(232,150,59,.12);border:1px solid rgba(232,150,59,.35);font-size:14.5px;line-height:1.7;color:var(--ink);}
+.hint-box p{margin:0 0 8px;}
+.hint-box b{color:var(--amber-dark);}
+.hint-list{margin:0;padding-left:20px;font-family:'Space Mono',monospace;font-size:13.5px;line-height:1.9;}
+.hint-list li{margin:0;}
+.hint-list .sub,.hint-box .sub{font-size:.75em;vertical-align:sub;}
+.wiz-guide .wiz-note{display:block;margin-top:8px;font-size:14px;color:#D8D2BF;}
+
+/* ====== REVISI: tata letak simulator lebih lega dan ramah HP ====== */
+.slide-inner{padding-bottom:64px;}
+.ctx-card{padding:10px 14px;margin-bottom:14px;}
+.status-pill{padding:10px 16px;min-width:150px;}
+.status-pill .big{font-size:17px;}
+.balance-wrap{margin-top:12px;}
+.balance-table th,.balance-table td{padding:6px 6px;}
+@media(max-width:640px){
+  .sim-molecules{--mol-w:72px;gap:8px;min-height:100px;margin:12px 0 8px;padding:4px;}
+  .quiz-molecules{--mol-w:52px;}
+  .sim-panel{padding:12px 8px;}
+  .paper{padding:16px 12px;}
+  .wiz-progress{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:4px;-webkit-overflow-scrolling:touch;}
+  .wiz-progress li{flex:none;}
+  .wiz-progress li:not(.active) .t{display:none;}
+  .wiz-progress li:not(.active){padding-right:6px;}
+  .wiz-guide{padding:12px 14px;}
+  .wiz-guide p{font-size:14.5px;}
+  .ctx-desc{font-size:13px;}
+  .status-pill{padding:8px 12px;}
+  .balance-table th,.balance-table td{font-size:13px;}
+}
+/* ====== SLIDE 4 BARU: kartu lipat (accordion) ====== */
+.acc-progress{display:flex;align-items:center;gap:12px;margin:0 0 16px;font-family:'Space Mono',monospace;font-size:12.5px;color:var(--chalk-text-dim);}
+.acc-bar{flex:1;height:6px;border-radius:100px;background:rgba(237,234,224,.14);overflow:hidden;}
+.acc-bar i{display:block;height:100%;width:0;background:var(--amber);border-radius:100px;transition:width .35s ease;}
+.acc{display:flex;flex-direction:column;gap:12px;}
+.acc-item{background:var(--paper);color:var(--ink);border-radius:16px;box-shadow:0 14px 30px -22px rgba(0,0,0,.7);overflow:hidden;border:2px solid transparent;transition:border-color .2s ease;}
+.acc-item.open{border-color:var(--amber);}
+.acc-head{
+  width:100%;display:flex;align-items:center;gap:14px;text-align:left;
+  background:transparent;border:0;cursor:pointer;padding:16px 18px;min-height:64px;
+  font-family:'Inter',sans-serif;color:var(--ink);
+}
+.acc-head:focus-visible{outline:3px solid var(--amber);outline-offset:-3px;border-radius:14px;}
+.acc-num{
+  flex:none;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--paper);
+  display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-weight:700;font-size:14px;transition:background .2s;
+}
+.acc-item.open .acc-num{background:var(--amber-dark);}
+.acc-item.seen .acc-num::after{content:'';}
+.acc-ht{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.acc-title{font-family:'Literata',serif;font-weight:700;font-size:17px;line-height:1.3;}
+.acc-teaser{font-size:13px;color:var(--ink-dim);line-height:1.4;}
+.acc-chev{flex:none;font-size:20px;color:var(--amber-dark);transition:transform .25s ease;}
+.acc-item.open .acc-chev{transform:rotate(180deg);}
+.acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease;}
+.acc-item.open .acc-body{grid-template-rows:1fr;}
+.acc-body-in{overflow:hidden;}
+.acc-item:not(.open) .acc-body-in{visibility:hidden;}
+.acc-content{padding:2px 18px 20px 66px;font-size:15px;line-height:1.65;}
+@media(max-width:640px){.acc-content{padding:2px 16px 18px 16px;}.acc-title{font-size:16px;}}
+.acc-content p{margin:0 0 10px;}
+.acc-tip{margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(232,150,59,.16);font-size:14px;line-height:1.55;}
+.acc-eq{font-family:'Space Mono',monospace;font-size:20px;text-align:center;padding:12px 6px;border-radius:10px;background:rgba(43,42,37,.06);margin:10px 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;}
+.acc-chip{
+  font-family:'Space Mono',monospace;font-size:18px;font-weight:700;padding:8px 14px;min-height:44px;border-radius:10px;
+  border:1.5px solid rgba(43,42,37,.3);background:#fff;color:var(--ink);cursor:pointer;transition:all .15s;
+}
+.acc-chip:hover{border-color:var(--amber-dark);}
+.acc-chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+.acc-chip.coef.on{background:var(--amber-dark);border-color:var(--amber-dark);}
+.acc-chip.idx.on{background:#2677B8;border-color:#2677B8;}
+.acc-arrow{color:var(--amber-dark);font-size:22px;}
+.acc-out{margin-top:8px;padding:12px 14px;border-radius:10px;background:var(--ink);color:var(--paper);font-size:14.5px;line-height:1.6;min-height:48px;}
+.acc-out b{color:var(--amber-glow);}
+.acc-seg{display:inline-flex;border:1.5px solid rgba(43,42,37,.3);border-radius:100px;overflow:hidden;margin:4px 0 8px;}
+.acc-seg button{border:0;background:transparent;font-family:'Inter',sans-serif;font-weight:600;font-size:14px;padding:10px 18px;min-height:44px;cursor:pointer;color:var(--ink);}
+.acc-seg button.on{background:var(--ink);color:var(--paper);}
+.acc-tbl{width:100%;border-collapse:collapse;margin-top:6px;font-family:'Space Mono',monospace;font-size:14px;}
+.acc-tbl th,.acc-tbl td{text-align:center;padding:6px;border-bottom:1px solid rgba(43,42,37,.12);}
+.acc-tbl th{font-family:'Inter',sans-serif;font-size:12px;color:var(--ink-dim);}
+.acc-tbl .ok{color:var(--good);font-weight:700;}
+.acc-tbl .no{color:var(--bad);font-weight:700;}
+.acc-cta{margin-top:18px;text-align:center;font-size:14.5px;color:var(--chalk-text-dim);}
+.acc-cta b{color:var(--amber);}
+</style>
+</head>
+<body>
+
+<!-- ====== TOP BAR ====== -->
+<div id="topbar">
+  <button class="topbar-brand" onclick="goToSlide(1)" aria-label="Kembali ke halaman Cover">
+    <span class="brand-icon">🏠</span>
+    <span class="brand-name">Chembly</span>
+  </button>
+  <span class="topbar-indicator" id="slideIndicator">Halaman 1 dari 7</span>
+</div>
+
+<!-- ====== SLIDE WRAPPER ====== -->
+<div class="slide-wrapper">
+
+<!-- ==================== SLIDE 1: COVER ==================== -->
+<div class="slide active" id="slide1">
+  <div class="cover-molgrid" aria-hidden="true">
+    <svg width="130" height="95" viewBox="0 0 80 65" style="transform:translateY(-15vh) scale(0.9);filter:saturate(0.75)">
+      <line x1="40" y1="20" x2="16" y2="46" stroke="#8a8577" stroke-width="3"/>
+      <line x1="40" y1="20" x2="40" y2="52" stroke="#8a8577" stroke-width="3"/>
+      <line x1="40" y1="20" x2="64" y2="46" stroke="#8a8577" stroke-width="3"/>
+      <circle cx="40" cy="20" r="14" fill="#3B6FE0" stroke="#24439C" stroke-width="2"/>
+      <text x="40" y="25" text-anchor="middle" font-size="12" font-family="Inter" font-weight="700" fill="#fff">N</text>
+      <circle cx="16" cy="46" r="10" fill="#F7F3E9" stroke="#B7AE96" stroke-width="2"/>
+      <text x="16" y="50" text-anchor="middle" font-size="9" font-family="Inter" font-weight="700" fill="#3a362c">H</text>
+      <circle cx="40" cy="52" r="10" fill="#F7F3E9" stroke="#B7AE96" stroke-width="2"/>
+      <text x="40" y="56" text-anchor="middle" font-size="9" font-family="Inter" font-weight="700" fill="#3a362c">H</text>
+      <circle cx="64" cy="46" r="10" fill="#F7F3E9" stroke="#B7AE96" stroke-width="2"/>
+      <text x="64" y="50" text-anchor="middle" font-size="9" font-family="Inter" font-weight="700" fill="#3a362c">H</text>
+    </svg>
+    <svg width="118" height="88" viewBox="0 0 80 62" style="transform:translateY(18vh) scale(1.1);filter:saturate(0.75)">
+      <line x1="40" y1="20" x2="18" y2="46" stroke="#8a8577" stroke-width="3"/>
+      <line x1="40" y1="20" x2="62" y2="46" stroke="#8a8577" stroke-width="3"/>
+      <circle cx="40" cy="20" r="14" fill="#E8613D" stroke="#B8431F" stroke-width="2"/>
+      <text x="40" y="25" text-anchor="middle" font-size="12" font-family="Inter" font-weight="700" fill="#fff">O</text>
+      <circle cx="18" cy="46" r="10" fill="#F7F3E9" stroke="#B7AE96" stroke-width="2"/>
+      <text x="18" y="50" text-anchor="middle" font-size="9" font-family="Inter" font-weight="700" fill="#3a362c">H</text>
+      <circle cx="62" cy="46" r="10" fill="#F7F3E9" stroke="#B7AE96" stroke-width="2"/>
+      <text x="62" y="50" text-anchor="middle" font-size="9" font-family="Inter" font-weight="700" fill="#3a362c">H</text>
+    </svg>
+  </div>
+
+  <div class="slide-inner centered" style="position:relative;z-index:1;">
+    <div class="cover-kicker">Media pembelajaran interaktif</div>
+    <h1 class="cover-title">SIMULASI<br><span style="color:var(--amber)">CHEMBLY</span></h1>
+    <p class="cover-subtitle">Penyetaraan Reaksi Kimia</p>
+    <div class="cover-badge">Kelas X SMA</div>
+    <button class="btn-start" onclick="goToSlide(2)">Klik Mulai <span style="font-size:18px;">→</span></button>
+  </div>
+
+  <div class="nav-bar">
+    <button class="btn-nav" disabled>← Kembali</button>
+    <div class="nav-dots" id="navDots1"></div>
+    <button class="btn-nav primary" onclick="goToSlide(2)">Lanjut →</button>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 2: PETUNJUK ==================== -->
+<div class="slide" id="slide2">
+  <div class="slide-inner">
+    <div class="section-tag">PANDUAN</div>
+    <h2 class="slide-heading">Petunjuk Penggunaan</h2>
+    <p class="slide-lede">Sebelum memulai, kenali fungsi setiap tombol dan ikon yang tersedia di simulasi ini.</p>
+
+    <div class="guide-grid">
+      <div class="guide-card">
+        <div class="guide-icon">🏠</div>
+        <h3>Tombol Home</h3>
+        <p>Klik logo 🏠 atau judul "Chembly" di bagian header atas untuk kembali ke halaman Cover kapan saja.</p>
+      </div>
+      <div class="guide-card">
+        <div class="guide-icon">→ ←</div>
+        <h3>Tombol Lanjut &amp; Kembali</h3>
+        <p>Gunakan tombol <strong>"Lanjut →"</strong> dan <strong>"← Kembali"</strong> di bagian bawah layar untuk berpindah antara halaman.</p>
+      </div>
+      <div class="guide-card">
+        <div class="guide-icon">↻</div>
+        <h3>Tombol Putar Ulang</h3>
+        <p>Ikuti tahapan simulator dari menyusun persamaan, menghitung atom, menentukan unsur yang belum setara, hingga memeriksa koefisien.</p>
+      </div>
+      <div class="guide-card">
+        <div class="guide-icon">↑ ↓</div>
+        <h3>Panah Koefisien &amp; Tarik Molekul</h3>
+        <p>Di simulator, tarik molekul ke ruas reaktan dan produk. Pada tahap penyetaraan, gunakan panah <strong>↑</strong> untuk menambah dan <strong>↓</strong> untuk mengurangi koefisien. <strong>Gambar molekul akan ikut bertambah atau berkurang sesuai koefisien.</strong> Pada reaksi dengan koefisien pecahan, panah mengubah koefisien O₂ dengan selisih ½ dan gambarnya tampil setengah molekul.</p>
+      </div>
+      <div class="guide-card">
+        <div class="guide-icon">✓</div>
+        <h3>Periksa Jawaban</h3>
+        <p>Di Latihan Soal (Slide 6), klik <strong>"Selesai"</strong> setelah mengisi semua koefisien. Jika belum tepat, kamu boleh mencoba lagi sebanyak yang kamu mau.</p>
+      </div>
+      <div class="guide-card">
+        <div class="guide-icon">●●●●●</div>
+        <h3>Indikator Halaman</h3>
+        <p>Titik-titik kecil di bagian bawah menunjukkan posisi kamu saat ini. Klik titik untuk langsung loncat ke halaman tersebut.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <button class="btn-nav" onclick="goToSlide(1)">← Kembali</button>
+    <div class="nav-dots" id="navDots2"></div>
+    <button class="btn-nav primary" onclick="goToSlide(3)">Lanjut →</button>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 3: CP & TP ==================== -->
+<div class="slide" id="slide3">
+  <div class="slide-inner">
+    <div class="section-tag">TUJUAN BELAJAR</div>
+    <h2 class="slide-heading">Capaian &amp; Tujuan Pembelajaran</h2>
+    <p class="slide-lede">Baca terlebih dahulu apa yang diharapkan dapat kamu capai setelah menyelesaikan simulasi ini.</p>
+
+    <div class="cptp-card">
+      <h2>📋 Capaian Pembelajaran (CP)</h2>
+      <p class="capaian-text">Peserta didik mampu memahami konsep kimia dan menerapkan operasi matematika dalam perhitungan kimia, khususnya yang berkaitan dengan konsep stoikiometri dan penyetaraan persamaan reaksi kimia.</p>
+    </div>
+
+    <div class="cptp-card">
+      <h2>🎯 Tujuan Pembelajaran (TP)</h2>
+      <p class="capaian-text">Peserta didik mampu menyetarakan persamaan reaksi kimia dengan menghitung jumlah atom setiap unsur dan menentukan koefisien reaksi yang tepat melalui simulasi interaktif Chembly, sehingga jumlah atom setiap unsur pada ruas reaktan dan produk sama.</p>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <button class="btn-nav" onclick="goToSlide(2)">← Kembali</button>
+    <div class="nav-dots" id="navDots3"></div>
+    <button class="btn-nav primary" onclick="goToSlide(4)">Lanjut →</button>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 4: MATERI DASAR ==================== -->
+<div class="slide" id="slide4">
+  <div class="slide-inner">
+    <div class="section-tag">01 — KONSEP DASAR</div>
+    <h2 class="slide-heading">Kenalan dulu dengan reaksi kimia</h2>
+    <p class="slide-lede">Ketuk tiap kartu untuk membukanya. Ada yang bisa kamu ketuk di dalamnya juga, lho. Buka kelima kartu, lalu lanjut ke simulator.</p>
+
+    <div class="acc-progress">
+      <span id="accCount">0 dari 5 kartu dibuka</span>
+      <div class="acc-bar"><i id="accBar"></i></div>
+    </div>
+
+    <div class="acc" id="accList">
+
+      <!-- Kartu 1 -->
+      <section class="acc-item">
+        <button class="acc-head" id="acc-h1" aria-expanded="false" aria-controls="acc-b1">
+          <span class="acc-num">1</span>
+          <span class="acc-ht"><span class="acc-title">Apa itu reaksi kimia?</span><span class="acc-teaser">Kayu jadi abu, besi jadi karat. Apa yang berubah?</span></span>
+          <span class="acc-chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="acc-body" id="acc-b1" role="region" aria-labelledby="acc-h1"><div class="acc-body-in"><div class="acc-content">
+          <p>Reaksi kimia adalah proses ketika zat berubah menjadi <b>zat baru</b> dengan sifat yang berbeda. Contohnya besi yang berkarat atau kayu yang terbakar.</p>
+          <p>Bayangkan balok LEGO: kamu membongkar satu bangunan lalu menyusun balok yang sama menjadi bangunan lain. Begitu juga atom, hanya <b>disusun ulang</b>, tidak hilang dan tidak muncul baru.</p>
+          <div class="acc-tip">💡 Ingat ini baik-baik. Inilah alasan kita perlu menyetarakan reaksi.</div>
+        </div></div></div>
+      </section>
+
+      <!-- Kartu 2 -->
+      <section class="acc-item">
+        <button class="acc-head" id="acc-h2" aria-expanded="false" aria-controls="acc-b2">
+          <span class="acc-num">2</span>
+          <span class="acc-ht"><span class="acc-title">Reaktan dan produk</span><span class="acc-teaser">Siapa yang bereaksi, siapa yang terbentuk?</span></span>
+          <span class="acc-chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="acc-body" id="acc-b2" role="region" aria-labelledby="acc-h2"><div class="acc-body-in"><div class="acc-content">
+          <p>Ketuk zat di bawah untuk mengetahui perannya:</p>
+          <div class="acc-eq" id="rpEq">
+            <button class="acc-chip" data-r="reaktan" data-f="H₂">H₂</button><span>+</span>
+            <button class="acc-chip" data-r="reaktan" data-f="Cl₂">Cl₂</button>
+            <span class="acc-arrow">→</span>
+            <button class="acc-chip" data-r="produk" data-f="HCl">HCl</button>
+          </div>
+          <div class="acc-out" id="rpOut" aria-live="polite">Ketuk salah satu zat di atas 👆</div>
+        </div></div></div>
+      </section>
+
+      <!-- Kartu 3 -->
+      <section class="acc-item">
+        <button class="acc-head" id="acc-h3" aria-expanded="false" aria-controls="acc-b3">
+          <span class="acc-num">3</span>
+          <span class="acc-ht"><span class="acc-title">Persamaan reaksi</span><span class="acc-teaser">Reaksi ditulis seperti "resep" singkat</span></span>
+          <span class="acc-chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="acc-body" id="acc-b3" role="region" aria-labelledby="acc-h3"><div class="acc-body-in"><div class="acc-content">
+          <p>Persamaan reaksi adalah cara singkat menulis reaksi dengan rumus kimia. Coba ganti tampilannya:</p>
+          <div class="acc-seg" role="group" aria-label="Pilih tampilan">
+            <button class="on" data-v="kata">Dengan kata</button>
+            <button data-v="rumus">Dengan rumus</button>
+          </div>
+          <div class="acc-eq" id="peEq">hidrogen + klorin → hidrogen klorida</div>
+          <div class="acc-out" id="peOut" aria-live="polite">Tanda <b>+</b> artinya "bereaksi dengan", tanda <b>→</b> artinya "menghasilkan".</div>
+        </div></div></div>
+      </section>
+
+      <!-- Kartu 4 -->
+      <section class="acc-item">
+        <button class="acc-head" id="acc-h4" aria-expanded="false" aria-controls="acc-b4">
+          <span class="acc-num">4</span>
+          <span class="acc-ht"><span class="acc-title">Koefisien vs angka indeks</span><span class="acc-teaser">Dua angka yang mirip, tapi aturannya beda</span></span>
+          <span class="acc-chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="acc-body" id="acc-b4" role="region" aria-labelledby="acc-h4"><div class="acc-body-in"><div class="acc-content">
+          <p>Ketuk setiap bagian dari <b>2H₂O</b> untuk mengenalinya:</p>
+          <div class="acc-eq" id="ciEq">
+            <button class="acc-chip coef" data-k="coef">2</button>
+            <button class="acc-chip" data-k="h">H</button>
+            <button class="acc-chip idx" data-k="idx">₂</button>
+            <button class="acc-chip" data-k="o">O</button>
+          </div>
+          <div class="acc-out" id="ciOut" aria-live="polite">Ketuk salah satu bagian di atas 👆</div>
+          <div class="acc-tip">✅ <b>Aturan emas:</b> saat menyetarakan, kamu hanya boleh mengubah <b>koefisien</b>. Angka indeks adalah bagian dari rumus zat, jadi jangan disentuh.</div>
+        </div></div></div>
+      </section>
+
+      <!-- Kartu 5 -->
+      <section class="acc-item">
+        <button class="acc-head" id="acc-h5" aria-expanded="false" aria-controls="acc-b5">
+          <span class="acc-num">5</span>
+          <span class="acc-ht"><span class="acc-title">Menyetarakan reaksi</span><span class="acc-teaser">Bandingkan sebelum dan sesudah disetarakan</span></span>
+          <span class="acc-chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="acc-body" id="acc-b5" role="region" aria-labelledby="acc-h5"><div class="acc-body-in"><div class="acc-content">
+          <p>Menyetarakan berarti mengatur koefisien supaya jumlah atom tiap unsur di kiri sama dengan di kanan. Bandingkan dua kondisi ini:</p>
+          <div class="acc-seg" role="group" aria-label="Sebelum atau sesudah">
+            <button class="on" data-s="before">Sebelum</button>
+            <button data-s="after">Sesudah</button>
+          </div>
+          <div class="acc-eq" id="eqEq">H₂ + O₂ → H₂O</div>
+          <table class="acc-tbl" aria-live="polite">
+            <thead><tr><th>Unsur</th><th>Kiri</th><th>Kanan</th><th></th></tr></thead>
+            <tbody id="eqBody"></tbody>
+          </table>
+          <div class="acc-tip">Pada beberapa reaksi pembakaran, koefisien oksigen boleh berupa pecahan, misalnya 7/2.</div>
+        </div></div></div>
+      </section>
+
+    </div>
+
+    <p class="acc-cta" id="accCta">Sudah paham? Tekan <b>Lanjut →</b> untuk mencoba simulator.</p>
+  </div>
+
+  <div class="nav-bar">
+    <button class="btn-nav" onclick="goToSlide(3)">← Kembali</button>
+    <div class="nav-dots" id="navDots4"></div>
+    <button class="btn-nav primary" onclick="goToSlide(5)">Lanjut →</button>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 5: PAPAN SETARA / SIMULATOR ==================== -->
+<div class="slide" id="slide5">
+  <div class="slide-inner wide">
+    <div class="section-tag">02 — PAPAN SETARA</div>
+    <h2 class="slide-heading">Belajar sambil Simulasi</h2>
+    <p class="slide-lede">Ikuti petunjuk pada setiap tahap, lalu kerjakan di area simulasi. Ingat: yang boleh diubah hanya koefisien (angka besar di depan rumus), bukan angka indeks.</p>
+
+    <!-- Interactive Simulator (wizard bertahap) -->
+    <div class="paper">
+      <div class="reaction-picker" id="reactionPicker"></div>
+      <div class="ctx-card" id="ctxCard">
+        <div class="ctx-label">Reaksi dalam kehidupan sehari-hari</div>
+        <div class="ctx-title" id="ctxTitle"></div>
+        <p class="ctx-desc" id="ctxDesc"></p>
+      </div>
+      <ol class="wiz-progress" id="wizProgress"></ol>
+      <div class="wiz-guide" aria-live="polite">
+        <div class="wiz-guide-tag" id="wizTag"></div>
+        <p id="wizText"></p>
+      </div>
+      <div id="wizStageTask" class="wiz-stage-task" style="display:none;"></div>
+      <div class="sim-panel">
+        <!-- Tahap 1: drag & drop -->
+        <div id="wizDnd">
+          <div class="dnd-board">
+            <div class="drop-zone" data-side="left">
+              <div class="zone-label">Ruas kiri (reaktan)</div>
+              <div class="slots" id="slotsLeft"></div>
+            </div>
+            <div class="dnd-arrow-slot drop-zone" data-side="arrow" id="slotArrow"></div>
+            <div class="drop-zone" data-side="right">
+              <div class="zone-label">Ruas kanan (produk)</div>
+              <div class="slots" id="slotsRight"></div>
+            </div>
+          </div>
+          <div class="tray">
+            <div class="zone-label">Kartu yang tersedia: zat, tanda tambah (+), dan tanda panah (→). Tarik satu per satu ke slot yang tepat.</div>
+            <div class="tray-items" id="trayItems"></div>
+          </div>
+        </div>
+        <!-- Tahap 2 dst: persamaan + tabel atom -->
+        <div id="wizBalance" style="display:none;">
+          <div class="sim-eq-row" id="simEqRow"></div>
+          <div class="sim-molecules" id="simMolStage"></div>
+          <div class="balance-wrap">
+            <table class="balance-table" id="balanceTable">
+              <caption id="balCaption">Jumlah atom tiap unsur</caption>
+              <thead><tr><th>Unsur</th><th>Ruas kiri</th><th>Ruas kanan</th></tr></thead>
+              <tbody id="balanceBody"></tbody>
+            </table>
+            <div class="status-pill pending" id="simStatusPill">
+              <span class="big" id="simStatusBig">Belum setara</span>
+              <span class="small" id="simStatusSmall">Ada unsur yang jumlahnya berbeda</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="wiz-feedback info" id="wizFeedback" aria-live="polite"></div>
+      <div id="wizReveal" aria-live="polite"></div>
+      <div class="wiz-actions">
+        <button type="button" id="wizBack">← Tahap sebelumnya</button>
+        <button type="button" id="wizReset">↺ Ulangi dari awal</button>
+        <button type="button" id="wizRevealBtn" style="display:none;">Lihat jawaban lengkap</button>
+        <span class="spacer"></span>
+        <button type="button" class="primary" id="wizNext">Langkah berikutnya →</button>
+        <button type="button" class="primary" id="wizCheck" style="display:none;">Selesai ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <button class="btn-nav" onclick="goToSlide(4)">← Kembali</button>
+    <div class="nav-dots" id="navDots5"></div>
+    <button class="btn-nav primary" onclick="goToSlide(6)">Lanjut →</button>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 6: LATIHAN SOAL ==================== -->
+<div class="slide" id="slide6">
+  <div class="slide-inner">
+    <div class="section-tag">03 — LATIHAN SOAL</div>
+    <h2 class="slide-heading">Latihan Soal Penyetaraan</h2>
+    <p class="slide-lede">Enam reaksi, tanpa bantuan tabel otomatis. Isi koefisien yang tepat untuk tiap soal, lalu periksa jawabanmu. Pada soal tantangan, koefisien boleh berupa pecahan.</p>
+
+    <div class="paper quiz-shell">
+      <div id="quizArea"></div>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <button class="btn-nav" onclick="goToSlide(5)">← Kembali</button>
+    <div class="nav-dots" id="navDots6"></div>
+    <button class="btn-nav" id="quizToResultBtn" style="display:none;" onclick="goToSlide(7)">Lihat Hasil →</button>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 7: REKAP & PENUTUP ==================== -->
+<div class="slide" id="slide7">
+  <div class="slide-inner centered">
+    <div class="section-tag" style="text-align:center;">HASIL AKHIR</div>
+    <h2 class="slide-heading">Rekap Nilai</h2>
+    <div class="result-score" id="resultScore">0<span class="result-denom">/6</span></div>
+    <div class="result-dots" id="resultDots"></div>
+    <p class="result-msg" id="resultMsg">Selesaikan latihan soal terlebih dahulu.</p>
+
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn-retry" onclick="restartQuiz()">↺ Ulangi Latihan Soal</button>
+      <button class="btn-retry" style="background:transparent;border:1px solid rgba(237,234,224,0.3);color:var(--chalk-text);" onclick="goToSlide(1)">🏠 Kembali ke Awal</button>
+    </div>
+
+    <div style="margin-top:40px;padding:22px 24px;background:rgba(0,0,0,0.18);border:1px solid var(--chalk-line);border-radius:14px;max-width:480px;text-align:left;">
+      <p style="margin:0 0 6px;font-size:13px;color:var(--amber);font-family:'Space Mono',monospace;">PESAN PENUTUP</p>
+      <p style="margin:0;font-size:15px;color:var(--chalk-text-dim);line-height:1.7;">
+        Penyetaraan reaksi adalah fondasi stoikiometri. Setiap atom yang masuk ke reaksi harus keluar lagi — tidak hilang, tidak bertambah. Teruslah berlatih dan eksplorasi! ⚗️
+      </p>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <button class="btn-nav" onclick="goToSlide(6)">← Kembali</button>
+    <div class="nav-dots" id="navDots7"></div>
+    <button class="btn-nav" disabled>Selesai ✓</button>
+  </div>
+</div>
+
+</div><!-- end slide-wrapper -->
+
+<script>
+/* ============================================================
+   SLIDE NAVIGATION
+============================================================ */
+const TOTAL_SLIDES = 7;
+let currentSlide = 1;
+
+function goToSlide(n){
+  if(n < 1 || n > TOTAL_SLIDES) return;
+  document.getElementById('slide'+currentSlide).classList.remove('active');
+  currentSlide = n;
+  const el = document.getElementById('slide'+currentSlide);
+  el.classList.add('active');
+  el.scrollTop = 0;
+  window.scrollTo(0,0);
+  document.getElementById('slideIndicator').textContent = `Halaman ${currentSlide} dari ${TOTAL_SLIDES}`;
+  renderAllDots();
+  if(currentSlide === 7){ renderResult(); }
+}
+
+function renderAllDots(){
+  for(let s=1; s<=TOTAL_SLIDES; s++){
+    const container = document.getElementById('navDots'+s);
+    if(!container) continue;
+    let html = '';
+    for(let i=1; i<=TOTAL_SLIDES; i++){
+      html += `<span class="nav-dot${i===currentSlide?' active':''}" onclick="goToSlide(${i})" title="Halaman ${i}"></span>`;
+    }
+    container.innerHTML = html;
+  }
+}
+renderAllDots();
+
+/* ============================================================
+   CPK COLORS & MOLECULE DATA
+============================================================ */
+const CPK = {
+  H:  {fill:'#F7F3E9', stroke:'#B7AE96', text:'#3a362c'},
+  O:  {fill:'#E8613D', stroke:'#B8431F', text:'#ffffff'},
+  N:  {fill:'#3B6FE0', stroke:'#24439C', text:'#ffffff'},
+  C:  {fill:'#3A3A3A', stroke:'#1c1c1c', text:'#ffffff'},
+  Cl: {fill:'#52B788', stroke:'#2D7D54', text:'#ffffff'},
+  Al: {fill:'#B9C0CC', stroke:'#8892A0', text:'#2b2a25'},
+  Fe: {fill:'#B5651D', stroke:'#7A420F', text:'#ffffff'},
+  K:  {fill:'#8E6FD8', stroke:'#5B3FA8', text:'#ffffff'}
+};
+
+const MOL = {
+  N2:   {viewBox:'0 0 80 56', atoms:[{el:'N',x:24,y:28},{el:'N',x:56,y:28}], bonds:[[0,1]], count:{N:2}},
+  H2:   {viewBox:'0 0 80 56', atoms:[{el:'H',x:26,y:28},{el:'H',x:54,y:28}], bonds:[[0,1]], count:{H:2}},
+  NH3:  {viewBox:'0 0 84 72', atoms:[{el:'N',x:42,y:22},{el:'H',x:16,y:52},{el:'H',x:42,y:60},{el:'H',x:68,y:52}], bonds:[[0,1],[0,2],[0,3]], count:{N:1,H:3}},
+  O2:   {viewBox:'0 0 80 56', atoms:[{el:'O',x:24,y:28},{el:'O',x:56,y:28}], bonds:[[0,1]], count:{O:2}},
+  H2O:  {viewBox:'0 0 84 66', atoms:[{el:'O',x:42,y:22},{el:'H',x:18,y:50},{el:'H',x:66,y:50}], bonds:[[0,1],[0,2]], count:{H:2,O:1}},
+  CH4:  {viewBox:'0 0 84 72', atoms:[{el:'C',x:42,y:34},{el:'H',x:42,y:10},{el:'H',x:16,y:48},{el:'H',x:68,y:48},{el:'H',x:42,y:60}], bonds:[[0,1],[0,2],[0,3],[0,4]], count:{C:1,H:4}},
+  CO2:  {viewBox:'0 0 96 56', atoms:[{el:'O',x:14,y:28},{el:'C',x:48,y:28},{el:'O',x:82,y:28}], bonds:[[0,1],[1,2]], count:{C:1,O:2}},
+  Fe:   {viewBox:'0 0 60 60', atoms:[{el:'Fe',x:30,y:30}], bonds:[], count:{Fe:1}},
+  Fe2O3:{viewBox:'0 0 96 72', atoms:[{el:'Fe',x:20,y:18},{el:'Fe',x:20,y:54},{el:'O',x:52,y:12},{el:'O',x:70,y:36},{el:'O',x:52,y:60}], bonds:[[0,2],[0,3],[1,3],[1,4]], count:{Fe:2,O:3}},
+  Al:   {viewBox:'0 0 60 60', atoms:[{el:'Al',x:30,y:30}], bonds:[], count:{Al:1}},
+  HCl:  {viewBox:'0 0 88 56', atoms:[{el:'H',x:22,y:28},{el:'Cl',x:60,y:28}], bonds:[[0,1]], count:{H:1,Cl:1}},
+  AlCl3:{viewBox:'0 0 96 72', atoms:[{el:'Al',x:48,y:30},{el:'Cl',x:48,y:8},{el:'Cl',x:18,y:58},{el:'Cl',x:78,y:58}], bonds:[[0,1],[0,2],[0,3]], count:{Al:1,Cl:3}},
+  CO:   {viewBox:'0 0 80 56', atoms:[{el:'C',x:24,y:28},{el:'O',x:56,y:28}], bonds:[[0,1]], count:{C:1,O:1}},
+  CH3OH:{viewBox:'0 0 100 72', atoms:[{el:'C',x:32,y:34},{el:'H',x:32,y:10},{el:'H',x:10,y:50},{el:'H',x:40,y:62},{el:'O',x:64,y:34},{el:'H',x:88,y:34}], bonds:[[0,1],[0,2],[0,3],[0,4],[4,5]], count:{C:1,H:4,O:1}},
+  KClO3:{viewBox:'0 0 100 70',atoms:[{el:'K',x:20,y:35},{el:'Cl',x:52,y:35},{el:'O',x:78,y:15},{el:'O',x:80,y:52},{el:'O',x:52,y:10}],bonds:[[0,1],[1,2],[1,3],[1,4]],count:{K:1,Cl:1,O:3}},
+  KCl:{viewBox:'0 0 80 56',atoms:[{el:'K',x:24,y:28},{el:'Cl',x:56,y:28}],bonds:[[0,1]],count:{K:1,Cl:1}},
+  C2H2:{viewBox:'0 0 120 56',atoms:[{el:'H',x:14,y:28},{el:'C',x:42,y:28},{el:'C',x:78,y:28},{el:'H',x:106,y:28}],bonds:[[0,1],[1,2],[2,3]],count:{C:2,H:2}},
+  C2H6:{viewBox:'0 0 110 76',atoms:[{el:'C',x:36,y:38},{el:'C',x:74,y:38},{el:'H',x:36,y:12},{el:'H',x:12,y:54},{el:'H',x:36,y:66},{el:'H',x:74,y:12},{el:'H',x:98,y:54},{el:'H',x:74,y:66}],bonds:[[0,1],[0,2],[0,3],[0,4],[1,5],[1,6],[1,7]],count:{C:2,H:6}}
+};
+
+const LABEL = {
+  N2:'N<span class="sub">2</span>', H2:'H<span class="sub">2</span>', NH3:'NH<span class="sub">3</span>',
+  O2:'O<span class="sub">2</span>', H2O:'H<span class="sub">2</span>O', CH4:'CH<span class="sub">4</span>',
+  CO2:'CO<span class="sub">2</span>', Fe:'Fe', Fe2O3:'Fe<span class="sub">2</span>O<span class="sub">3</span>',
+  Al:'Al', HCl:'HCl', AlCl3:'AlCl<span class="sub">3</span>',
+  CO:'CO', CH3OH:'CH<span class="sub">3</span>OH', KClO3:'KClO<span class="sub">3</span>', KCl:'KCl',
+  C2H2:'C<span class="sub">2</span>H<span class="sub">2</span>', C2H6:'C<span class="sub">2</span>H<span class="sub">6</span>'
+};
+
+function moleculeSVG(formula, size=62){
+  const m = MOL[formula];
+  const bonds = m.bonds.map(([a,b])=>
+    `<line x1="${m.atoms[a].x}" y1="${m.atoms[a].y}" x2="${m.atoms[b].x}" y2="${m.atoms[b].y}" stroke="#8a8577" stroke-width="3"/>`
+  ).join('');
+  const atoms = m.atoms.map(a=>{
+    const c = CPK[a.el];
+    const r = a.el==='H' ? 10 : (a.el==='Fe'||a.el==='Al' ? 15 : 13);
+    return `<g><circle cx="${a.x}" cy="${a.y}" r="${r}" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2"/><text x="${a.x}" y="${a.y+4}" text-anchor="middle" font-size="${r*0.85}" font-family="Inter,sans-serif" font-weight="700" fill="${c.text}">${a.el}</text></g>`;
+  }).join('');
+  const vb = m.viewBox.split(' ');
+  const h = size * (parseInt(vb[3])/parseInt(vb[2]));
+  return `<svg viewBox="${m.viewBox}" width="${size}" height="${h}" class="molecule-icon">${bonds}${atoms}</svg>`;
+}
+
+/* Koefisien pecahan ditulis sebagai pecahan biasa (mis. 7/2). */
+function fmtCoef(c){ return Number.isInteger(c) ? String(c) : `${Math.round(c*2)}/2`; }
+
+/* Menjaga jumlah molekul visual tetap terhubung dengan koefisien. Koefisien pecahan tampil sebagai setengah molekul. */
+function renderMoleculeStage(container, sides, animate){
+  const frag = document.createDocumentFragment();
+  const nextCounts = {};
+  const previousCounts = container._lastMoleculeCounts || {};
+  sides.forEach((item,idx)=>{
+    if(item.divider){
+      const arrow = document.createElement('span');
+      arrow.className='mol-arrow'; arrow.textContent='→';
+      frag.appendChild(arrow); return;
+    }
+    if(idx>0 && !sides[idx-1].divider){
+      const plus = document.createElement('span');
+      plus.className='mol-plus'; plus.textContent='+';
+      frag.appendChild(plus);
+    }
+    const previousCount = previousCounts[item.formula];
+    const countChanged = previousCount !== undefined && previousCount !== item.coef;
+    nextCounts[item.formula] = item.coef;
+    const group = document.createElement('div');
+    group.className='mol-group' + (countChanged ? ' coef-changed' : '');
+    group.dataset.formula = item.formula;
+    group.setAttribute('aria-label', `${fmtCoef(item.coef)} molekul ${item.formula}`);
+    const full = Math.floor(item.coef), hasHalf = item.coef - full > 0;
+    const add = (cls)=>{
+      const wrap = document.createElement('span');
+      wrap.className='mol-instance' + cls;
+      wrap.innerHTML = moleculeSVG(item.formula, 88);
+      wrap.style.setProperty('--k', (parseInt(MOL[item.formula].viewBox.split(' ')[2],10)/84).toFixed(3));
+      if(animate && (countChanged || previousCount === undefined)) wrap.firstElementChild.classList.add('mol-pop');
+      group.appendChild(wrap);
+    };
+    for(let i=0;i<full;i++) add('');
+    if(hasHalf) add(' half');
+    frag.appendChild(group);
+  });
+  container.innerHTML='';
+  container.appendChild(frag);
+  container._lastMoleculeCounts = nextCounts;
+  if(animate){
+    container.querySelectorAll('.mol-group.coef-changed').forEach(group=>{
+      group.animate([{transform:'scale(.94)',opacity:.7},{transform:'scale(1)',opacity:1}],{duration:320,easing:'ease-out'});
+      window.setTimeout(()=>group.classList.remove('coef-changed'),650);
+    });
+  }
+}
+
+/* ============================================================
+   SLIDE 5: INTERACTIVE SIMULATOR
+============================================================ */
+const REACTIONS = [
+  {id:'nh3',name:'Sintesis Amonia',ctx:'🌾 Sintesis Amonia',desc:'Gas nitrogen bereaksi dengan gas hidrogen membentuk amonia.',left:[{formula:'N2',min:1,max:6},{formula:'H2',min:1,max:9}],right:[{formula:'NH3',min:1,max:6}],answer:{N2:1,H2:3,NH3:2}},
+  {id:'ch4',name:'Pembakaran Metana',ctx:'🔥 Pembakaran Metana',desc:'Metana bereaksi dengan oksigen menghasilkan karbon dioksida dan uap air.',left:[{formula:'CH4',min:1,max:4},{formula:'O2',min:1,max:8}],right:[{formula:'CO2',min:1,max:4},{formula:'H2O',min:1,max:8}],answer:{CH4:1,O2:2,CO2:1,H2O:2}},
+  {id:'kclo3',name:'Penguraian Kalium Klorat',hidden:true,left:[{formula:'KClO3',min:1,max:9}],right:[{formula:'KCl',min:1,max:9},{formula:'O2',min:1,max:9}]},
+  {id:'co',name:'Oksidasi Karbon Monoksida',hidden:true,left:[{formula:'CO',min:1,max:9},{formula:'O2',min:1,max:9}],right:[{formula:'CO2',min:1,max:9}]},
+  {id:'fe',name:'Oksidasi Besi',hidden:true,left:[{formula:'Fe',min:1,max:9},{formula:'O2',min:1,max:9}],right:[{formula:'Fe2O3',min:1,max:9}]},
+  {id:'al',name:'Aluminium dengan Asam Klorida',hidden:true,left:[{formula:'Al',min:1,max:9},{formula:'HCl',min:1,max:9}],right:[{formula:'AlCl3',min:1,max:9},{formula:'H2',min:1,max:9}]},
+  {id:'ch3oh',name:'Pembakaran Metanol',hidden:true,left:[{formula:'CH3OH',min:1,max:9},{formula:'O2',min:1,max:9}],right:[{formula:'CO2',min:1,max:9},{formula:'H2O',min:1,max:9}]},
+  {id:'c2h2',name:'Pembakaran Asetilena (koefisien pecahan)',ctx:'🔧 Pembakaran Asetilena',desc:'Gas asetilena pada las karbit dibakar dengan oksigen menghasilkan karbon dioksida dan uap air. Pada reaksi ini koefisien oksigen bisa berupa pecahan.',frac:true,left:[{formula:'C2H2',min:1,max:4},{formula:'O2',min:0.5,max:9,step:0.5}],right:[{formula:'CO2',min:1,max:9},{formula:'H2O',min:1,max:9}],answer:{C2H2:1,O2:2.5,CO2:2,H2O:1}},
+  {id:'c2h6',name:'Pembakaran Etana',hidden:true,left:[{formula:'C2H6',min:1,max:9},{formula:'O2',min:1,max:9}],right:[{formula:'CO2',min:1,max:9},{formula:'H2O',min:1,max:9}]}
+];
+
+let currentReaction=REACTIONS[0];
+let simState={};
+let wiz={};
+let countAnswers={};
+
+const UP='<b>↑</b>', DOWN='<b>↓</b>', ARR='<b>↑</b><b>↓</b>';
+function mkStages(cfg){
+  return [
+    {short:'Susun', tag:'Tahap 1 — Menyusun Persamaan Reaksi', type:'dnd', text:cfg.dnd},
+    {short:'Kenali', tag:'Tahap 2 — Mengenali Koefisien dan Angka Indeks', type:'identify',
+     text:`Amati persamaan di atas. Pilih pernyataan yang benar tentang bagian yang boleh diubah saat menyetarakan reaksi.`},
+    {short:'Hitung', tag:'Tahap 3 — Menghitung Jumlah Atom Awal', type:'count',
+     text:`Persamaan ini masih berupa susunan awal dan belum disetarakan. Hitung sendiri atom ${cfg.els} pada tiap ruas dengan mengalikan koefisien dan angka indeks; jika koefisien tidak tertulis, nilainya 1. Setelah koefisien kamu setarakan di Tahap 5, hitung jumlah atomnya sekali lagi.`},
+    {short:'Analisis', tag:'Tahap 4 — Menganalisis Unsur yang Belum Setara', type:'analyze',
+     text:`Gunakan hasil tabel yang baru kamu hitung. Pilih semua unsur yang jumlah atomnya belum sama pada ruas kiri dan kanan.`},
+    {short:'Koefisien', tag:'Tahap 5 — Menentukan Koefisien Sendiri', type:'balance', target:'ALL', order:cfg.order,
+     text:`Ubah koefisien dengan tombol ↑/↓ di samping angka besar di depan rumus; angka indeks tidak boleh diubah. Amati gambar molekulnya, lalu hitung setelah disetarakan: isi tabel dengan jumlah atom setiap unsur.${cfg.fracNote||''}`},
+    {short:'Periksa', tag:'Tahap 6 — Memeriksa Hasil Akhir', type:'final', target:'ALL',
+     text:`Periksa kembali jumlah atom ${cfg.els}. `+(cfg.fracNote
+       ? `Jika semua unsur sudah sama, kamu boleh memakai koefisien pecahan dengan zat pertama berkoefisien 1, atau mengalikan semua koefisien sampai menjadi bilangan bulat terkecil. Lalu tekan “Selesai”.`
+       : `Jika semua unsur sudah sama, pastikan koefisien merupakan bilangan bulat terkecil, lalu tekan “Selesai”.`)}
+  ];
+}
+
+const WIZ_STAGES = {
+  nh3: mkStages({
+    els:'N dan H',
+    dnd:`Amonia dibuat dari gas nitrogen dan gas hidrogen. Susun persamaan sendiri: tarik zat reaktan ke ruas kiri, zat produk ke ruas kanan, tanda tambah (+) di antara dua zat pada ruas yang sama, dan tanda panah (→) ke kotak tengah. Pastikan N₂ dan H₂ berada di kiri, sedangkan NH₃ berada di kanan.`,
+    order:`<b>Mulailah dari nitrogen (N).</b> Nitrogen adalah unsur pusat pada NH₃ dan hanya muncul pada satu zat di tiap ruas, yaitu N₂ di kiri dan NH₃ di kanan. Karena itu koefisiennya paling mudah dipastikan: cari koefisien NH₃ yang membuat jumlah N di kedua ruas sama. <b>Hidrogen (H) menyusul</b>, sebab setelah koefisien NH₃ kamu tetapkan, jumlah H di kanan sudah pasti dan kamu tinggal menyesuaikan koefisien H₂ di kiri. Biasanya <b>oksigen (O) dikerjakan paling akhir</b>, karena atom O sering tersebar di banyak zat sehingga mengubahnya lebih awal ikut mengacaukan unsur lain. Reaksi ini tidak memiliki oksigen, jadi urutannya selesai setelah hidrogen.`
+  }),
+  ch4: mkStages({
+    els:'C, H, dan O',
+    dnd:`Pembakaran gas metana dengan oksigen menghasilkan karbon dioksida dan uap air. Tempatkan CH₄ dan O₂ di ruas kiri, serta CO₂ dan H₂O di ruas kanan.`,
+    order:`<b>Mulailah dari karbon (C).</b> Karbon adalah unsur pusat pada CH₄ dan CO₂, dan hanya ada pada satu zat di tiap ruas, sehingga koefisiennya bisa kamu tetapkan lebih dulu tanpa memengaruhi unsur lain. <b>Lanjutkan dengan hidrogen (H)</b>, yang hanya terdapat pada CH₄ dan H₂O: setelah koefisien CH₄ tetap, koefisien H₂O mengikuti jumlah H tersebut. <b>Oksigen (O) paling akhir</b>, karena atom O tersebar di tiga zat sekaligus, yaitu O₂, CO₂, dan H₂O. Jumlah O di ruas kanan baru pasti setelah CO₂ dan H₂O ditetapkan, lalu koefisien O₂ di kiri tinggal disesuaikan.`
+  }),
+  c2h2: mkStages({
+    els:'C, H, dan O',
+    dnd:`Gas asetilena dipakai pada las karbit. Ketika dibakar dengan oksigen, ia menghasilkan karbon dioksida dan uap air. Tempatkan C₂H₂ dan O₂ di ruas kiri, serta CO₂ dan H₂O di ruas kanan.`,
+    order:`<b>Mulailah dari karbon (C).</b> Karbon adalah unsur pusat pada C₂H₂ dan CO₂, dan hanya ada pada satu zat di tiap ruas, sehingga paling mudah ditetapkan lebih dulu. <b>Hidrogen (H) berikutnya</b>, karena hanya ada pada C₂H₂ dan H₂O; koefisien H₂O mengikuti jumlah H pada C₂H₂. <b>Oksigen (O) paling akhir</b>, sebab atomnya tersebar di O₂, CO₂, dan H₂O, sehingga jumlah O di kanan baru pasti setelah kedua zat itu ditetapkan. Jika total O di kanan ternyata ganjil, satu molekul O₂ tidak cukup membaginya secara utuh, dan di situlah koefisien pecahan dipakai.`,
+    fracNote:` Pada reaksi ini koefisien O₂ boleh berupa pecahan, jadi panah ↑/↓ pada O₂ bergerak dengan selisih ½ dan gambarnya tampil setengah molekul.`
+  })
+};
+
+function initSimState(r){
+  simState={};
+  r.left.forEach(m=>simState[m.formula]=1);
+  r.right.forEach(m=>simState[m.formula]=1);
+}
+function resetWizard(){
+  initSimState(currentReaction);
+  wiz={stage:0,placed:{left:[],right:[]},plus:{left:0,right:0},arrow:false,selected:null,msg:null,notice:'',confirmed:false,identifyAnswer:'',analyzeAnswers:[],hintLevel:0,balAnswers:{},checked:false,wrongTries:0,revealed:false};
+  countAnswers={};
+}
+
+function buildPicker(){
+  const wrap=document.getElementById('reactionPicker');
+  wrap.innerHTML='';
+  REACTIONS.filter(r=>!r.hidden).forEach(r=>{
+    const b=document.createElement('button');
+    b.className='pick-btn'+(r.id===currentReaction.id?' active':'');
+    b.textContent=r.name;
+    b.addEventListener('click',()=>{
+      currentReaction=r; resetWizard(); buildPicker(); renderWizard(true);
+    });
+    wrap.appendChild(b);
+  });
+}
+
+
+function computeAtomCounts(sideList){
+  const totals={};
+  sideList.forEach(m=>{
+    const coef=simState[m.formula], comp=MOL[m.formula].count;
+    for(const el in comp) totals[el]=(totals[el]||0)+comp[el]*coef;
+  });
+  return totals;
+}
+
+function atomInfo(){
+  const r=currentReaction;
+  const left=computeAtomCounts(r.left), right=computeAtomCounts(r.right);
+  const elements=Array.from(new Set([...Object.keys(left),...Object.keys(right)]));
+  const ok={}; let allOk=true;
+  elements.forEach(el=>{ ok[el]=(left[el]||0)===(right[el]||0); if(!ok[el]) allOk=false; });
+  return {left,right,elements,ok,allOk};
+}
+function gcd(a,b){return b?gcd(b,a%b):a;}
+function isSimplest(){
+  const vals=Object.values(simState);
+  if(vals.every(Number.isInteger)) return vals.reduce((g,v)=>gcd(g,v),0)===1;
+  /* koefisien pecahan: bentuk sederhana = zat pertama berkoefisien 1 */
+  return simState[currentReaction.left[0].formula]===1;
+}
+function simplerMsg(){
+  return currentReaction.frac
+    ? 'Jumlah atom sudah sama, tetapi koefisien belum sederhana. Gunakan koefisien pecahan dengan zat pertama berkoefisien 1, atau bilangan bulat terkecil.'
+    : 'Jumlah atom sudah sama, tetapi koefisien belum dalam bilangan bulat terkecil. Periksa apakah semua koefisien dapat disederhanakan.';
+}
+
+function renderStageTask(){
+  const task=document.getElementById('wizStageTask');
+  const st=WIZ_STAGES[currentReaction.id][wiz.stage];
+  task.innerHTML=''; task.style.display='none';
+  if(st.type==='identify'){
+    task.style.display='block';
+    task.innerHTML=`<div class="task-card"><strong>Menurutmu, bagian mana yang boleh diubah?</strong><label class="task-option"><input type="radio" name="identifyPart" value="index" ${wiz.identifyAnswer==='index'?'checked':''}> Angka indeks kecil pada rumus kimia</label><label class="task-option"><input type="radio" name="identifyPart" value="coefficient" ${wiz.identifyAnswer==='coefficient'?'checked':''}> Koefisien di depan rumus kimia</label><p class="task-help">Pilih satu jawaban, lalu lanjutkan.</p></div>`;
+    task.querySelectorAll('input[name="identifyPart"]').forEach(inp=>inp.addEventListener('change',()=>{wiz.identifyAnswer=inp.value;wiz.msg=null;renderFeedbackOnly();}));
+  } else if(st.type==='analyze'){
+    task.style.display='block';
+    const info=atomInfo();
+    task.innerHTML=`<div class="task-card"><strong>Unsur mana yang belum setara?</strong><p>Bandingkan angka pada kolom ruas kiri dan ruas kanan. Pilih semua unsur yang jumlah atomnya berbeda.</p>${info.elements.map(el=>`<label class="task-option"><input type="checkbox" value="${el}" ${wiz.analyzeAnswers.includes(el)?'checked':''}> Unsur ${el}</label>`).join('')}<p class="task-help">Jangan menebak. Gunakan hasil hitunganmu pada tabel.</p></div>`;
+    task.querySelectorAll('input[type="checkbox"]').forEach(inp=>inp.addEventListener('change',()=>{wiz.analyzeAnswers=[...task.querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);wiz.msg=null;renderFeedbackOnly();}));
+  } else if(st.type==='count'){
+    task.style.display='block';
+    const open=wiz.hintLevel>0;
+    const lines=[...currentReaction.left,...currentReaction.right].map(m=>{
+      const comp=MOL[m.formula].count;
+      const parts=Object.keys(comp).map(el=>`1 × ${comp[el]} = ${comp[el]} atom ${el}`).join('; ');
+      return `<li>1 ${LABEL[m.formula]} → ${parts}</li>`;
+    }).join('');
+    task.innerHTML=`<div class="task-card">
+      <p class="task-help" style="margin-top:0">Hitung jumlah atom tiap unsur, lalu isi kotak pada tabel di bawah.</p>
+      <button type="button" id="showCountHint" class="btn-secondary" style="margin-top:8px" aria-expanded="${open}">${open?'Sembunyikan petunjuk':'Minta petunjuk'}</button>
+      <div id="countHintBox" class="hint-box" aria-live="polite" style="display:${open?'block':'none'}">
+        <p><b>Koefisien</b> adalah angka besar di depan rumus kimia (jika tidak tertulis, nilainya 1). <b>Angka indeks</b> adalah angka kecil di kanan bawah lambang unsur, yang menunjukkan banyak atom unsur itu dalam satu molekul. Jumlah atom = koefisien × angka indeks.</p>
+        <p style="margin-bottom:4px">Contoh hitungan untuk persamaan ini:</p>
+        <ul class="hint-list">${lines}</ul>
+      </div>
+    </div>`;
+    task.querySelector('#showCountHint').addEventListener('click',()=>{
+      wiz.hintLevel=wiz.hintLevel>0?0:1;
+      const o=wiz.hintLevel>0;
+      task.querySelector('#countHintBox').style.display=o?'block':'none';
+      const b=task.querySelector('#showCountHint'); b.textContent=o?'Sembunyikan petunjuk':'Minta petunjuk'; b.setAttribute('aria-expanded',o);
+    });
+  } else if(st.type==='balance'){
+    task.style.display='block';
+    const hints=[
+      st.order,
+      '<b>Petunjuk 2:</b> bandingkan angka pada setiap baris tabel. Cari baris yang angka ruas kiri dan kanannya belum sama.',
+      '<b>Petunjuk 3:</b> perhatikan rumus zat yang memuat unsur pada baris tersebut. Koefisien mengalikan semua atom di dalam rumus itu.',
+      '<b>Petunjuk 4:</b> ubah satu koefisien sedikit demi sedikit, lalu amati perubahan gambar molekul dan hitung kembali jumlah atom. Jangan mengubah angka indeks.'
+    ];
+    const MAXH=hints.length;
+    const hintHTML=()=>hints.slice(0,wiz.hintLevel).map((h,i)=>`<p class="${i===0?'order-tip':'task-help'}" style="${i===0?'':'opacity:1;margin:6px 0 0'}">${h}</p>`).join('');
+    const btnText=()=>wiz.hintLevel===0?'Minta petunjuk':(wiz.hintLevel>=MAXH?'Petunjuk terakhir ditampilkan':'Petunjuk berikutnya');
+    task.innerHTML=`<div class="task-card">
+      <p class="task-help" style="margin-top:0">Ubah satu koefisien setiap kali, amati gambar molekulnya, lalu hitung setelah disetarakan dan isi tabel di bawah.</p>
+      <button type="button" id="showBalanceHint" class="btn-secondary" style="margin-top:8px" ${wiz.hintLevel>=MAXH?'disabled':''}>${btnText()}</button>
+      <div id="balanceHintText" class="hint-box" aria-live="polite" style="display:${wiz.hintLevel?'block':'none'}">${hintHTML()}</div>
+    </div>`;
+    task.querySelector('#showBalanceHint').addEventListener('click',()=>{
+      wiz.hintLevel=Math.min(MAXH,(wiz.hintLevel||0)+1);
+      const box=task.querySelector('#balanceHintText'); box.style.display='block'; box.innerHTML=hintHTML();
+      const b=task.querySelector('#showBalanceHint'); b.textContent=btnText(); b.disabled=wiz.hintLevel>=MAXH;
+    });
+  } else if(st.type==='final'){
+    task.style.display='block';
+    task.innerHTML=`<div class="task-card"><strong>Pemeriksaan akhir</strong><p>Periksa kembali setiap unsur pada tabel: apakah jumlah atom ruas kiri sama dengan ruas kanan?</p><p class="task-help">Jika sudah sama, pastikan semua koefisien tidak dapat dibagi dengan bilangan bulat yang sama. Setelah yakin, tekan “Selesai”.</p></div>`;
+  }
+}
+
+
+function renderContext(){
+  document.getElementById('ctxTitle').textContent=currentReaction.ctx||'';
+  document.getElementById('ctxDesc').textContent=currentReaction.desc||'';
+}
+
+/* ---------- Tahap 1: drag & drop ---------- */
+function plusNeed(side){ return Math.max(0,currentReaction[side].length-1); }
+function requiredCount(){ return currentReaction.left.length+currentReaction.right.length+plusNeed('left')+plusNeed('right')+1; }
+function placedCount(){ return wiz.placed.left.length+wiz.placed.right.length+wiz.plus.left+wiz.plus.right+(wiz.arrow?1:0); }
+function clampPlus(side){ wiz.plus[side]=Math.min(wiz.plus[side],Math.max(0,wiz.placed[side].length-1)); }
+
+function tryPlace(item,side){
+  wiz.selected=null;
+  const r=currentReaction; const warn=h=>{wiz.msg={cls:'warn',html:h};};
+  if(item==='→'){
+    if(side==='arrow'){ wiz.arrow=true; wiz.msg=null; }
+    else warn('Tanda panah (→) dipasang di kotak tengah, yaitu di antara ruas kiri (reaktan) dan ruas kanan (produk).');
+  } else if(side==='arrow'){
+    warn('Kotak tengah khusus untuk tanda panah (→). Letakkan zat di ruas reaktan (kiri) atau produk (kanan).');
+  } else if(item==='+'){
+    if(wiz.plus[side]>=plusNeed(side)) warn(`Ruas ${side==='left'?'kiri':'kanan'} hanya memerlukan ${plusNeed(side)} tanda tambah (+) karena tanda + hanya memisahkan dua zat pada ruas yang sama.`);
+    else if(wiz.placed[side].length<=wiz.plus[side]) warn('Letakkan zat terlebih dahulu. Tanda tambah (+) dipakai untuk memisahkan dua zat pada ruas yang sama.');
+    else { wiz.plus[side]++; wiz.msg=null; }
+  } else if(!r[side].some(m=>m.formula===item)){
+    if(side==='left') warn('Zat ini adalah hasil reaksi (produk), letakkan di ruas kanan setelah tanda panah.');
+    else warn('Zat ini adalah pereaksi (reaktan), letakkan di ruas kiri sebelum tanda panah.');
+  } else if(!wiz.placed[side].includes(item)){
+    wiz.placed[side].push(item); wiz.msg=null;
+  }
+  renderWizard(false);
+}
+
+function attachDrag(chip,formula){
+  chip.addEventListener('pointerdown',e=>{
+    if(e.button!==undefined && e.button!==0) return;
+    const sx=e.clientX, sy=e.clientY; let ghost=null, moved=false;
+    try{chip.setPointerCapture(e.pointerId);}catch(_){}
+    const zoneAt=(x,y)=>{ const t=document.elementFromPoint(x,y); return t?t.closest('.drop-zone'):null; };
+    const onMove=ev=>{
+      if(!moved && Math.hypot(ev.clientX-sx,ev.clientY-sy)>6){
+        moved=true; ghost=chip.cloneNode(true); ghost.classList.add('drag-ghost');
+        document.body.appendChild(ghost); chip.classList.add('dragging');
+      }
+      if(moved){
+        ghost.style.left=ev.clientX+'px'; ghost.style.top=ev.clientY+'px';
+        document.querySelectorAll('.drop-zone').forEach(z=>z.classList.remove('hover'));
+        const z=zoneAt(ev.clientX,ev.clientY); if(z) z.classList.add('hover');
+      }
+    };
+    const onUp=ev=>{
+      chip.removeEventListener('pointermove',onMove);
+      chip.removeEventListener('pointerup',onUp);
+      chip.removeEventListener('pointercancel',onUp);
+      document.querySelectorAll('.drop-zone').forEach(z=>z.classList.remove('hover'));
+      if(moved){
+        const z=ev.type==='pointerup'?zoneAt(ev.clientX,ev.clientY):null;
+        if(ghost) ghost.remove();
+        if(z) tryPlace(formula,z.dataset.side); else renderWizard(false);
+      } else if(ev.type==='pointerup'){
+        wiz.selected=(wiz.selected===formula)?null:formula; renderWizard(false);
+      }
+    };
+    chip.addEventListener('pointermove',onMove);
+    chip.addEventListener('pointerup',onUp);
+    chip.addEventListener('pointercancel',onUp);
+  });
+}
+
+function renderDnd(){
+  const r=currentReaction;
+  [['left','slotsLeft'],['right','slotsRight']].forEach(([side,id])=>{
+    const box=document.getElementById(id); box.innerHTML='';
+    const seq=document.createElement('div'); seq.className='seq'; box.appendChild(seq);
+    const n=r[side].length;
+    for(let i=0;i<n;i++){
+      const f=wiz.placed[side][i];
+      const d=document.createElement('div');
+      d.className='slot'+(f?' filled':'');
+      if(f){
+        d.innerHTML=moleculeSVG(f,52)+`<span class="chip-label">${LABEL[f]}</span>`;
+        d.title='Klik untuk mengembalikan zat ke kotak kartu';
+        d.addEventListener('click',ev=>{
+          ev.stopPropagation();
+          wiz.placed[side].splice(i,1); clampPlus(side); wiz.msg=null; renderWizard(false);
+        });
+      } else d.innerHTML='<span class="slot-empty">?</span>';
+      seq.appendChild(d);
+      if(i<n-1){
+        const p=document.createElement('div'); const on=i<wiz.plus[side];
+        p.className='slot op-slot'+(on?' filled':'');
+        p.innerHTML=on?'<span class="op-big" style="font-size:26px;color:var(--amber-dark)">+</span>':'<span class="slot-empty" style="font-size:18px">+</span>';
+        if(on){ p.title='Klik untuk mengembalikan tanda +'; p.addEventListener('click',ev=>{ev.stopPropagation(); wiz.plus[side]--; wiz.msg=null; renderWizard(false);}); }
+        seq.appendChild(p);
+      }
+    }
+  });
+  const ar=document.getElementById('slotArrow');
+  ar.className='dnd-arrow-slot drop-zone'+(wiz.arrow?' filled':'');
+  ar.innerHTML=wiz.arrow?'→<small>klik untuk melepas</small>':'<span style="opacity:.35">→</span><small>tanda panah</small>';
+  ar.onclick=ev=>{ ev.stopPropagation(); if(wiz.arrow){ wiz.arrow=false; wiz.msg=null; renderWizard(false);} else if(wiz.selected) tryPlace(wiz.selected,'arrow'); };
+  document.querySelectorAll('#wizDnd .drop-zone[data-side="left"],#wizDnd .drop-zone[data-side="right"]').forEach(z=>{
+    z.onclick=()=>{ if(wiz.selected) tryPlace(wiz.selected,z.dataset.side); };
+  });
+  const tray=document.getElementById('trayItems'); tray.innerHTML='';
+  const all=[...r.left,...r.right].map(m=>m.formula).reverse();
+  const items=all.filter(f=>!wiz.placed.left.includes(f)&&!wiz.placed.right.includes(f)).map(f=>({k:f,t:'mol'}));
+  const plusLeft=plusNeed('left')+plusNeed('right')-wiz.plus.left-wiz.plus.right;
+  for(let i=0;i<plusLeft;i++) items.push({k:'+',t:'op',label:'tanda tambah'});
+  if(!wiz.arrow) items.push({k:'→',t:'op',label:'tanda panah'});
+  items.forEach((it,idx)=>{
+    const c=document.createElement('div'); const f=it.k;
+    c.className='chip'+(it.t==='op'?' op-chip':'')+(wiz.selected===f?' selected':'');
+    c.innerHTML=it.t==='op'?`<span class="op-big">${f}</span><span class="chip-label" style="font-size:11px">${it.label}</span>`:moleculeSVG(f,52)+`<span class="chip-label">${LABEL[f]}</span>`;
+    attachDrag(c,f);
+    c.tabIndex=0; c.setAttribute('role','button'); c.setAttribute('aria-label','Pilih kartu '+(it.t==='op'?it.label:f));
+    c.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); wiz.selected=(wiz.selected===f)?null:f; renderWizard(false);} });
+    tray.appendChild(c);
+  });
+  if(!items.length) tray.innerHTML='<span class="tray-empty">Semua kartu sudah diletakkan.</span>';
+}
+
+/* ---------- Umpan balik edukatif ---------- */
+function eqString(){
+  const r=currentReaction;
+  const side=list=>list.map(m=>`${simState[m.formula]!==1?fmtCoef(simState[m.formula])+' ':''}${LABEL[m.formula]}`).join(' + ');
+  return `${side(r.left)} → ${side(r.right)}`;
+}
+
+const MSG_SALAH='Belum tepat, coba periksa kembali jumlah atommu';
+function stageType(){return WIZ_STAGES[currentReaction.id][wiz.stage].type;}
+function coefActive(){const t=stageType();return t==='balance'||t==='final';}
+function answersFor(){return stageType()==='balance'?wiz.balAnswers:countAnswers;}
+function cellVal(k){return String(answersFor()[k]??'').trim();}
+function countOK(el,side){const v=cellVal(el+'_'+side);return v!==''&&Number(v)===(atomInfo()[side][el]||0);}
+function allFilled(){return atomInfo().elements.every(el=>cellVal(el+'_left')!==''&&cellVal(el+'_right')!=='');}
+function inputsCorrect(){return atomInfo().elements.every(el=>countOK(el,'left')&&countOK(el,'right'));}
+
+/* Angka koefisien + panah ↑ (tambah) dan ↓ (kurang); panah hanya muncul pada tahap yang memakainya */
+function stepperHTML(f,coef,active){
+  if(!active) return `<span class="stepper plain" data-formula="${f}"><span class="coef-val">${fmtCoef(coef)}</span></span>`;
+  return `<span class="stepper" data-formula="${f}"><span class="coef-val">${fmtCoef(coef)}</span><span class="arrows"><button type="button" class="inc" aria-label="Naikkan koefisien ${f}">↑</button><button type="button" class="dec" aria-label="Turunkan koefisien ${f}">↓</button></span></span>`;
+}
+function renderCoefIndexNote(){ const box=document.getElementById('ciNote'); if(box) box.style.display='none'; }
+function renderSimEquation(focusSel){
+  renderCoefIndexNote();
+  const row=document.getElementById('simEqRow'), r=currentReaction, active=coefActive();
+  const part=list=>list.map((m,i)=>(i?'<span class="op">+</span>':'')+stepperHTML(m.formula,simState[m.formula],active)+`<span class="sim-formula">${LABEL[m.formula]}</span>`).join('');
+  row.innerHTML=part(r.left)+'<span class="arrow">→</span>'+part(r.right);
+  if(!active) return;
+  row.querySelectorAll('.stepper').forEach(sp=>{
+    const f=sp.dataset.formula, meta=[...r.left,...r.right].find(m=>m.formula===f);
+    sp.querySelector('.inc').addEventListener('click',()=>changeCoef(f,1,meta,'inc'));
+    sp.querySelector('.dec').addEventListener('click',()=>changeCoef(f,-1,meta,'dec'));
+  });
+  if(focusSel){const b=row.querySelector(focusSel); if(b) b.focus({preventScroll:true});}
+}
+function changeCoef(f,d,meta,cls){
+  wiz.msg=null; wiz.notice=''; wiz.confirmed=false; wiz.checked=false;
+  const step=meta.step||1, lo=(meta.min!==undefined?meta.min:1), v=Math.round((simState[f]+d*step)*2)/2;
+  if(v>meta.max) wiz.notice=`Koefisien terbesar yang tersedia di simulator ini adalah ${fmtCoef(meta.max)}.`;
+  else if(v<lo) wiz.notice=`Koefisien tidak boleh kurang dari ${fmtCoef(lo)}, karena zat tersebut harus tetap ada dalam reaksi.`;
+  else simState[f]=v;
+  renderWizard(true,`.stepper[data-formula="${f}"] .${cls}`);
+}
+
+function renderFeedbackOnly(){
+  const fb=buildFeedback(), box=document.getElementById('wizFeedback');
+  box.className='wiz-feedback '+fb.cls; box.innerHTML=fb.html;
+}
+
+/* Tabel jumlah atom: diisi siswa (tahap 3 & 5) atau dihitung otomatis (tahap 4 & 6) */
+function renderBalanceTable(){
+  const info=atomInfo(), t=stageType(), body=document.getElementById('balanceBody'); body.innerHTML='';
+  const input=(t==='count'||t==='balance'), ans=answersFor();
+  document.getElementById('balCaption').textContent=input?'Hitung sendiri jumlah atom tiap unsur, lalu isi kotaknya':'Jumlah atom tiap unsur (dihitung otomatis dari koefisien)';
+  info.elements.forEach(el=>{
+    const tr=document.createElement('tr');
+    if(input){
+      const cell=side=>{const cls=wiz.checked?(countOK(el,side)?' ok':' bad'):'';
+        return `<td><input class="count-input${cls}" type="number" inputmode="numeric" min="0" max="99" data-key="${el}_${side}" aria-label="Jumlah atom ${el} ruas ${side==='left'?'kiri':'kanan'}" value="${ans[el+'_'+side]??''}"></td>`;};
+      tr.innerHTML=`<td class="el-name">${el}</td>${cell('left')}${cell('right')}`;
+    } else {
+      tr.className=info.ok[el]?'row-ok':'row-bad';
+      tr.innerHTML=`<td class="el-name">${el}</td><td>${info.left[el]||0}</td><td>${info.right[el]||0}</td>`;
+    }
+    body.appendChild(tr);
+  });
+  if(input){
+    body.querySelectorAll('.count-input').forEach(inp=>{
+      const h=()=>{answersFor()[inp.dataset.key]=inp.value; wiz.msg=null; wiz.checked=false; inp.classList.remove('ok','bad'); updateInputStatus();};
+      inp.addEventListener('input',h); inp.addEventListener('change',h);
+    });
+    updateInputStatus(); return;
+  }
+  const pill=document.getElementById('simStatusPill'), big=document.getElementById('simStatusBig'), small=document.getElementById('simStatusSmall');
+  if(t==='analyze'){ pill.className='status-pill pending'; big.textContent='Bandingkan jumlah atom'; small.textContent='Cari unsur yang angkanya berbeda di kedua ruas'; }
+  else if(info.allOk){ pill.className='status-pill balanced'; big.textContent='Setara ✓'; small.textContent='Jumlah atom semua unsur sama di kedua ruas'; }
+  else { pill.className='status-pill pending'; big.textContent='Reaksi belum setara'; small.textContent=`Jumlah atom ${info.elements.filter(e=>!info.ok[e]).join(', ')} belum sama di kedua ruas`; }
+}
+function updateInputStatus(){
+  const t=stageType(); if(t!=='count'&&t!=='balance') return;
+  const info=atomInfo(), complete=allFilled(), correct=complete&&inputsCorrect();
+  const pill=document.getElementById('simStatusPill'), big=document.getElementById('simStatusBig'), small=document.getElementById('simStatusSmall');
+  let cls='pending',b,s;
+  if(!complete){ if(t==='balance'){ b='Hitung setelah disetarakan'; s='Atur koefisien, lalu lengkapi semua kotak tabel'; } else { b='Isi tabel atom awal'; s='Lengkapi semua kotak tabel'; } }
+  else if(!correct){ b='Periksa hitunganmu'; s='Ada angka yang belum sesuai dengan gambar molekul'; }
+  else if(t==='count'){ cls='balanced'; b='Perhitungan benar ✓'; s='Jumlah atom awal sudah dihitung dengan tepat'; }
+  else if(info.allOk&&isSimplest()){ cls='balanced'; b='Setara ✓'; s='Hitunganmu benar dan semua unsur sama'; }
+  else if(info.allOk){ b='Setara, belum sederhana'; s='Koefisien masih dapat disederhanakan'; }
+  else { b='Hitungan benar, belum setara'; s='Bandingkan kolom kiri dan kanan'; }
+  pill.className='status-pill '+cls; big.textContent=b; small.textContent=s;
+  renderFeedbackOnly();
+}
+
+function buildFeedback(){
+  const t=stageType(), info=atomInfo(); let fb;
+  if(wiz.msg) fb=wiz.msg;
+  else if(t==='dnd'){
+    if(placedCount()===requiredCount()) fb={cls:'good',html:'Persamaan reaksi sudah tersusun lengkap: reaktan + tanda panah + produk ✓. Lanjutkan untuk mengenali koefisien dan angka indeks.'};
+    else fb={cls:'info',html:'Tarik molekul dari kotak “Molekul yang tersedia” ke ruas reaktan dan produk yang tepat. Di layar sentuh, kamu juga bisa mengetuk molekul lalu mengetuk ruasnya.'};
+  } else if(t==='identify'){
+    if(wiz.identifyAnswer==='coefficient') fb={cls:'good',html:'Benar ✓. Koefisien boleh diubah; angka indeks tidak boleh diubah karena mengubah identitas zat.'};
+    else if(wiz.identifyAnswer==='index') fb={cls:'warn',html:'Belum tepat. Ingat, angka indeks merupakan bagian dari rumus zat. Coba pilih kembali.'};
+    else fb={cls:'info',html:'Pilih bagian yang boleh diubah tanpa mengubah identitas zat.'};
+  } else if(t==='count'){
+    if(inputsCorrect()) fb={cls:'good',html:'Perhitungan jumlah atommu benar ✓. Lanjutkan untuk menganalisis unsur yang belum setara.'};
+    else if(allFilled()) fb={cls:'warn',html:'Tabel sudah terisi, tetapi ada perhitungan yang belum tepat. Periksa jumlah atom pada gambar molekul dan hitung kembali.'};
+    else fb={cls:'info',html:'Isi setiap kotak dengan hasil hitunganmu sendiri. Kalikan koefisien dengan jumlah atom dalam satu rumus; jika koefisien tidak tertulis, nilainya 1.'};
+  } else if(t==='analyze'){
+    const bad=info.elements.filter(el=>!info.ok[el]);
+    const chosen=[...wiz.analyzeAnswers].sort().join(','), actual=[...bad].sort().join(',');
+    if(chosen && chosen===actual) fb={cls:'good',html:'Analisis tepat ✓. Kamu sudah mengidentifikasi unsur yang belum setara berdasarkan tabel.'};
+    else if(wiz.analyzeAnswers.length) fb={cls:'warn',html:'Belum tepat. Bandingkan angka pada kolom ruas kiri dan ruas kanan, lalu pilih semua unsur yang berbeda.'};
+    else fb={cls:'info',html:'Pilih semua unsur yang jumlah atomnya berbeda pada kedua ruas.'};
+  } else if(t==='balance'){
+    if(!allFilled()) fb={cls:'info',html:'Ubah koefisien dengan ↑/↓, lihat gambar molekulnya, lalu hitung sendiri jumlah atom setiap unsur dan isi semua kotak. Tekan “Periksa & lanjut” jika sudah yakin.'};
+    else if(!inputsCorrect()) fb={cls:'warn',html:'Ada angka yang belum sesuai dengan koefisien dan gambar molekul saat ini. Hitung ulang: koefisien × angka indeks.'};
+    else if(info.allOk&&isSimplest()) fb={cls:'good',html:'Hitunganmu benar dan semua unsur sudah setara dengan koefisien paling sederhana ✓. Tekan “Periksa & lanjut”.'};
+    else if(info.allOk) fb={cls:'warn',html:simplerMsg()};
+    else fb={cls:'info',html:'Hitunganmu benar. Bandingkan kolom kiri dan kanan, tentukan sendiri unsur yang berbeda, lalu ubah koefisien dan hitung ulang tabelnya.'};
+  } else {
+    if(wiz.confirmed) fb={cls:'good',html:`<b>Setara ✓</b> Persamaan reaksinya benar: ${eqString()}. Semua unsur setara dan koefisien paling sederhana.`};
+    else fb={cls:'info',html:'Periksa tabel di atas. Jika menurutmu sudah setara dan sederhana, tekan “Selesai”. Jika belum, ubah koefisien dengan ↑/↓ lalu tekan “Selesai” lagi.'};
+  }
+  if(wiz.notice) fb={cls:fb.cls,html:fb.html+`<br><em>${wiz.notice}</em>`};
+  return fb;
+}
+
+function canAdvance(){
+  const t=stageType();
+  if(t==='dnd') return placedCount()===requiredCount();
+  if(t==='identify') return wiz.identifyAnswer==='coefficient';
+  if(t==='count') return inputsCorrect();
+  if(t==='analyze'){ const info=atomInfo(), bad=info.elements.filter(el=>!info.ok[el]); return bad.length>0&&[...wiz.analyzeAnswers].sort().join(',')===[...bad].sort().join(','); }
+  if(t==='balance') return inputsCorrect()&&atomInfo().allOk&&isSimplest();
+  return true;
+}
+function failMessage(t){
+  const info=atomInfo();
+  if(t==='dnd') return {cls:'warn',html:'Persamaan belum lengkap. Tarik semua zat, tanda tambah (+), dan tanda panah (→) ke slot yang tepat terlebih dahulu.'};
+  if(t==='identify') return {cls:'warn',html:'Pilih koefisien sebagai bagian yang boleh diubah. Angka indeks tidak boleh diubah.'};
+  if(t==='analyze') return {cls:'warn',html:'Bandingkan jumlah atom di kedua ruas dan pilih semua unsur yang jumlahnya berbeda.'};
+  if(!allFilled()) return {cls:'warn',html:'Isi semua kotak tabel dengan hasil hitunganmu sendiri terlebih dahulu.'};
+  if(!inputsCorrect()){ if(t==='balance') wiz.wrongTries++; return {cls:'warn',html:`<b>${MSG_SALAH}.</b><br>Kotak merah berisi angka yang belum sesuai. Kalikan koefisien dengan angka indeks pada gambar molekul saat ini. Kamu boleh mencoba lagi.`}; }
+  wiz.wrongTries++;
+  if(!info.allOk) return {cls:'warn',html:'Hitunganmu sudah benar, tetapi reaksi belum setara. Ubah koefisien dengan ↑/↓, lalu hitung ulang jumlah atom pada tabel.'};
+  return {cls:'warn',html:simplerMsg()};
+}
+function goStage(n){
+  wiz.stage=n; wiz.msg=null; wiz.notice=''; wiz.hintLevel=0; wiz.checked=false; wiz.confirmed=false;
+  if(n<=3){ initSimState(currentReaction); wiz.balAnswers={}; }  /* tahap 3–4 memakai koefisien awal (semua 1) */
+  renderWizard(false);
+  const g=document.querySelector('.wiz-guide'); if(g&&g.scrollIntoView) g.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ---------- Render utama wizard ---------- */
+function renderWizard(animate,focusSel){
+  const r=currentReaction, stages=WIZ_STAGES[r.id], st=stages[wiz.stage], isDnd=st.type==='dnd';
+  document.getElementById('wizProgress').innerHTML=stages.map((s,i)=>{
+    const done=i<wiz.stage||(wiz.confirmed&&i===wiz.stage);
+    return `<li class="${i===wiz.stage&&!wiz.confirmed?'active':(done?'done':'')}"><span class="n">${done?'✓':i+1}</span><span class="t">${s.short}</span></li>`;}).join('');
+  document.getElementById('wizTag').textContent=st.tag;
+  document.getElementById('wizText').innerHTML=st.text;
+  document.getElementById('wizDnd').style.display=isDnd?'block':'none';
+  document.getElementById('wizBalance').style.display=isDnd?'none':'block';
+  if(isDnd) renderDnd();
+  else{
+    renderSimEquation(focusSel);
+    const sides=[];
+    r.left.forEach(m=>sides.push({formula:m.formula,coef:simState[m.formula]}));
+    sides.push({divider:true});
+    r.right.forEach(m=>sides.push({formula:m.formula,coef:simState[m.formula]}));
+    renderMoleculeStage(document.getElementById('simMolStage'),sides,animate);
+    renderBalanceTable();
+  }
+  renderStageTask();
+  const bw=document.querySelector('#wizBalance .balance-wrap'); if(bw) bw.style.display=st.type==='identify'?'none':'';
+  const mols=document.getElementById('simMolStage'); if(mols) mols.style.display=st.type==='identify'?'none':'flex';
+  renderContext();
+  renderFeedbackOnly();
+  const last=wiz.stage===stages.length-1;
+  document.getElementById('wizBack').style.visibility=wiz.stage===0?'hidden':'visible';
+  const nx=document.getElementById('wizNext');
+  nx.style.display=last?'none':'inline-block'; nx.disabled=false;
+  nx.textContent=(st.type==='count'||st.type==='balance')?'Periksa & lanjut →':'Langkah berikutnya →';
+  document.getElementById('wizCheck').style.display=last?'inline-block':'none';
+  const rb=document.getElementById('wizRevealBtn');
+  rb.style.display=(wiz.stage>=4&&wiz.wrongTries>0&&!wiz.revealed&&!wiz.confirmed)?'inline-block':'none';
+  const rv=document.getElementById('wizReveal');
+  if(wiz.revealed&&wiz.stage>=4){
+    const side=l=>l.map(m=>`${fmtCoef(r.answer[m.formula])} ${LABEL[m.formula]}`).join(' + ');
+    rv.innerHTML=`<div class="wiz-feedback info"><b>Jawaban lengkap:</b> ${side(r.left)} → ${side(r.right)}<br>Coba atur koefisien ini sendiri dan hitung jumlah atomnya agar kamu paham alasannya.</div>`;
+  } else rv.innerHTML='';
+}
+
+document.getElementById('wizNext').addEventListener('click',()=>{
+  if(canAdvance()){ goStage(wiz.stage+1); return; }
+  const t=stageType();
+  wiz.checked=true; wiz.msg=failMessage(t);
+  renderWizard(false);
+  const f=document.getElementById('wizFeedback'); if(f&&f.scrollIntoView) f.scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+document.getElementById('wizBack').addEventListener('click',()=>{ if(wiz.stage>0) goStage(wiz.stage-1); });
+document.getElementById('wizReset').addEventListener('click',()=>{ resetWizard(); renderWizard(true); });
+document.getElementById('wizRevealBtn').addEventListener('click',()=>{ wiz.revealed=true; renderWizard(false); });
+document.getElementById('wizCheck').addEventListener('click',()=>{
+  wiz.notice=''; const info=atomInfo();
+  if(info.allOk&&isSimplest()){ wiz.confirmed=true; wiz.msg=null; }
+  else{
+    wiz.confirmed=false; wiz.wrongTries++;
+    wiz.msg={cls:'warn',html:`<b>${MSG_SALAH}.</b><br>${info.allOk?'Jumlah atom sudah sama, tetapi koefisien belum paling sederhana.':'Masih ada unsur yang jumlahnya berbeda di kedua ruas.'} Ubah koefisien dengan ↑/↓, lalu tekan “Selesai” lagi. Kamu boleh mencoba sebanyak yang kamu mau.`};
+  }
+  renderWizard(true);
+});
+
+
+resetWizard();
+buildPicker();
+renderWizard(false);
+
+/* ============================================================
+   SLIDE 7: LATIHAN SOAL (QUIZ)
+============================================================ */
+const QUIZ = [
+  {reaction:'kclo3',prompt:'(Mudah) Setarakan penguraian kalium klorat.',answer:{KClO3:2,KCl:2,O2:3},note:'K dan Cl disetarakan dengan koefisien 2 pada KClO₃ dan KCl. Enam atom O di kiri memerlukan 3O₂ di kanan.'},
+  {reaction:'co',prompt:'(Mudah–sedang) Setarakan pembentukan karbon dioksida dari karbon monoksida.',answer:{CO:2,O2:1,CO2:2},note:'Gunakan 2CO dan 2CO₂ agar C setara. O di kanan berjumlah 4, sehingga diperlukan 1O₂ bersama 2CO.'},
+  {reaction:'fe',prompt:'(Sedang) Setarakan reaksi besi dengan oksigen membentuk Fe₂O₃.',answer:{Fe:4,O2:3,Fe2O3:2},note:'2Fe₂O₃ mengandung 4 Fe dan 6 O, sehingga diperlukan 4Fe dan 3O₂.'},
+  {reaction:'al',prompt:'(Sedang–sulit) Setarakan reaksi aluminium dengan asam klorida.',answer:{Al:2,HCl:6,AlCl3:2,H2:3},note:'2AlCl₃ mengandung 6 Cl sehingga diperlukan 6HCl. Enam atom H membentuk 3H₂.'},
+  {reaction:'ch3oh',prompt:'(Sulit) Setarakan pembakaran metanol: CH₃OH + O₂ → CO₂ + H₂O.',answer:{CH3OH:2,O2:3,CO2:2,H2O:4},note:'Gunakan 2CH₃OH untuk menghasilkan 2CO₂ dan 4H₂O. Total O di kanan 8; dua O sudah dari metanol, sehingga diperlukan 3O₂.'},
+  {reaction:'c2h6',frac:true,prompt:'(Tantangan) Setarakan pembakaran etana: C₂H₆ + O₂ → CO₂ + H₂O. Koefisien boleh pecahan, misalnya 7/2 atau 3,5.',answer:{C2H6:1,O2:3.5,CO2:2,H2O:3},alt:{C2H6:2,O2:7,CO2:4,H2O:6},note:'Mulai dari C: 1 C₂H₆ menghasilkan 2 CO₂. Enam atom H menjadi 3 H₂O. Total O di kanan 4 + 3 = 7, sehingga O₂ berkoefisien 7/2 (3,5). Jika ingin bilangan bulat, kalikan semua koefisien dengan 2: 2 C₂H₆ + 7 O₂ → 4 CO₂ + 6 H₂O. Kedua bentuk benar.'}
+];
+
+/* Membaca koefisien: mendukung 3,5 / 3.5 / 7/2 */
+function parseCoef(s){
+  s=String(s).trim().replace(',','.');
+  if(!s) return NaN;
+  if(s.includes('/')){ const [a,b]=s.split('/').map(Number); return b ? a/b : NaN; }
+  return Number(s);
+}
+function quizInputHTML(f,frac){
+  return frac
+    ? `<input type="text" inputmode="decimal" value="1" class="quiz-input" data-formula="${f}" aria-label="Koefisien ${f}">`
+    : `<input type="number" min="1" max="9" value="1" class="quiz-input" data-formula="${f}" aria-label="Koefisien ${f}">`;
+}
+
+let quizIndex=0, quizScore=0, quizLocked=false, quizAnswered=[];
+
+function quizReactionMeta(id){ return REACTIONS.find(r=>r.id===id); }
+
+function renderQuizDots(){
+  return `<div class="quiz-dots">${QUIZ.map((_,i)=>{
+    let cls='quiz-dot';
+    if(i<=quizIndex && quizAnswered[i]!==undefined) cls+=' done';
+    if(i===quizIndex) cls+=' current';
+    return `<span class="${cls}"></span>`;
+  }).join('')}</div>`;
+}
+
+function renderQuizQuestion(){
+  quizLocked=false;
+  const q=QUIZ[quizIndex];
+  const rMeta=quizReactionMeta(q.reaction);
+  const area=document.getElementById('quizArea');
+  let eqHTML='';
+  rMeta.left.forEach((m,i)=>{
+    if(i>0) eqHTML+='<span class="op">+</span>';
+    eqHTML+=`${quizInputHTML(m.formula,q.frac)} <span>${LABEL[m.formula]}</span>`;
+  });
+  eqHTML+='<span class="arrow">→</span>';
+  rMeta.right.forEach((m,i)=>{
+    if(i>0) eqHTML+='<span class="op">+</span>';
+    eqHTML+=`${quizInputHTML(m.formula,q.frac)} <span>${LABEL[m.formula]}</span>`;
+  });
+
+  area.innerHTML=`
+    <div class="quiz-meta-row">
+      <span class="quiz-progress">Soal ${quizIndex+1} dari ${QUIZ.length}</span>
+      ${renderQuizDots()}
+    </div>
+    <div class="quiz-q">
+      <h3>${q.prompt}</h3>
+      <div class="quiz-eq">${eqHTML}</div>
+      <div class="quiz-molecules" id="quizMolStage"></div>
+      <div class="quiz-actions">
+        <button class="btn-primary" id="quizCheck">Selesai ✓</button>
+        <button class="btn-secondary" id="quizNext" style="display:none;">${quizIndex===QUIZ.length-1?'Lihat Hasil →':'Soal berikutnya →'}</button>
+      </div>
+      <div class="feedback-box" id="quizFeedback"></div>
+    </div>
+  `;
+
+  const molStage=document.getElementById('quizMolStage');
+  function currentQuizCoef(formula){
+    const el=area.querySelector(`.quiz-input[data-formula="${formula}"]`);
+    const v=parseCoef(el.value);
+    return(isNaN(v)||v<0.5)?1:Math.min(Math.round(v*2)/2,9);
+  }
+  function refreshQuizMol(animate){
+    const sides=[];
+    rMeta.left.forEach(m=>sides.push({formula:m.formula,coef:currentQuizCoef(m.formula)}));
+    sides.push({divider:true});
+    rMeta.right.forEach(m=>sides.push({formula:m.formula,coef:currentQuizCoef(m.formula)}));
+    renderMoleculeStage(molStage,sides,animate);
+  }
+  area.querySelectorAll('.quiz-input').forEach(inp=>{
+    inp.addEventListener('input',()=>refreshQuizMol(true));
+  });
+  refreshQuizMol(false);
+
+  let helped=false, done=false;
+  const fb=document.getElementById('quizFeedback'), checkBtn=document.getElementById('quizCheck'), nextBtn=document.getElementById('quizNext');
+  const refreshDots=()=>{document.querySelector('.quiz-meta-row').innerHTML=`<span class="quiz-progress">Soal ${quizIndex+1} dari ${QUIZ.length}</span>${renderQuizDots()}`;};
+  const ansText=()=>Object.entries(q.answer).map(([f,c])=>`${fmtCoef(c)} ${LABEL[f]}`).join(' + ');
+  function showReveal(){
+    helped=true;
+    const box=document.getElementById('quizAnswerReveal'), btn=document.getElementById('quizReveal');
+    if(box){ box.hidden=false; box.innerHTML=`<b>Koefisien setara:</b> ${ansText()}<br><span style="font-size:13px">${q.note}</span>`; }
+    if(btn) btn.style.display='none';
+    nextBtn.style.display='inline-block';
+  }
+  function finish(correct){
+    done=true; quizAnswered[quizIndex]=correct&&!helped; if(quizAnswered[quizIndex]) quizScore++;
+    area.querySelectorAll('.quiz-input').forEach(i=>i.disabled=true);
+    checkBtn.style.display='none'; nextBtn.style.display='inline-block'; refreshDots();
+  }
+  checkBtn.addEventListener('click',()=>{
+    if(done) return;
+    const inputs=[...area.querySelectorAll('.quiz-input')];
+    const vals=inputs.map(i=>q.frac?parseCoef(i.value):parseInt(i.value,10));
+    inputs.forEach(i=>i.classList.remove('correct','wrong'));
+    fb.className='feedback-box show';
+    if(vals.some(v=>isNaN(v)||v<=0)){
+      fb.classList.add('wrong');
+      fb.innerHTML=q.frac
+        ? '<strong>Isi semua koefisien</strong>Masukkan angka pada setiap kotak. Pecahan boleh ditulis seperti 7/2 atau 3,5. Lalu tekan “Selesai”.'
+        : '<strong>Isi semua koefisien</strong>Masukkan bilangan bulat mulai dari 1 pada setiap kotak, lalu tekan “Selesai”.';
+      return;
+    }
+    const matches=ans=>inputs.every((i,k)=>Math.abs(vals[k]-ans[i.dataset.formula])<1e-9);
+    const ok=matches(q.answer)||(q.alt&&matches(q.alt));
+    if(ok){
+      inputs.forEach(i=>i.classList.add('correct'));
+      fb.classList.add('correct');
+      fb.innerHTML=`<strong>Tepat sekali!</strong>${q.note}`;
+      finish(true);
+    } else {
+      fb.classList.add('wrong');
+      fb.innerHTML=`<strong>${MSG_SALAH}.</strong>Ubah koefisienmu, lalu tekan “Selesai” lagi. Kamu boleh mencoba sebanyak yang kamu mau.<br><button type="button" class="btn-secondary" id="quizReveal" style="margin-top:8px">Lihat jawaban lengkap</button><div id="quizAnswerReveal" hidden style="margin-top:8px"></div>`;
+      document.getElementById('quizReveal').addEventListener('click',showReveal);
+      if(helped) showReveal();
+    }
+  });
+  nextBtn.addEventListener('click',()=>{
+    if(!done) quizAnswered[quizIndex]=false;
+    if(quizIndex<QUIZ.length-1){ quizIndex++; renderQuizQuestion(); }
+    else { document.getElementById('quizToResultBtn').style.display='inline-block'; goToSlide(7); }
+  });
+}
+
+function renderResult(){
+  document.getElementById('resultScore').innerHTML = `${quizScore}<span class="result-denom">/${QUIZ.length}</span>`;
+  const pct=quizScore/QUIZ.length;
+  let msg='';
+  if(pct===1) msg='Sempurna — kamu paham betul logika penyetaraan reaksi, dari unsur majemuk hingga unsur tunggal. Luar biasa! 🏆';
+  else if(pct>=0.6) msg='Sudah cukup kuat! Coba tinjau lagi soal yang meleset, biasanya di urutan menyetarakan unsur. 👍';
+  else msg='Masih perlu latihan. Coba buka lagi simulator (Slide 5) dan perhatikan bagaimana tabel atom berubah saat koefisien diubah. 💪';
+  document.getElementById('resultMsg').textContent=msg;
+  const dotsEl=document.getElementById('resultDots');
+  dotsEl.innerHTML=quizAnswered.map((ok,i)=>`<span class="result-dot ${ok?'pass':'fail'}" title="Soal ${i+1}: ${ok?'Benar':'Salah'}"></span>`).join('');
+}
+
+function restartQuiz(){
+  quizIndex=0; quizScore=0; quizAnswered=[];
+  document.getElementById('quizToResultBtn').style.display='none';
+  goToSlide(6);
+  renderQuizQuestion();
+}
+
+renderQuizQuestion();
+
+/* ====== SLIDE 4: kartu lipat ====== */
+(function(){
+  const items=[...document.querySelectorAll('#accList .acc-item')];
+  const seen=new Set();
+  function updateProgress(){
+    document.getElementById('accCount').textContent=`${seen.size} dari ${items.length} kartu dibuka`+(seen.size===items.length?' ✓':'');
+    document.getElementById('accBar').style.width=(seen.size/items.length*100)+'%';
+  }
+  function setOpen(item,open){
+    item.classList.toggle('open',open);
+    item.querySelector('.acc-head').setAttribute('aria-expanded',open);
+  }
+  items.forEach((item,i)=>{
+    item.querySelector('.acc-head').addEventListener('click',()=>{
+      const willOpen=!item.classList.contains('open');
+      items.forEach(o=>setOpen(o,false));      /* satu kartu terbuka sekaligus agar ringkas di HP */
+      setOpen(item,willOpen);
+      if(willOpen){
+        seen.add(i); updateProgress();
+        setTimeout(()=>item.scrollIntoView({behavior:'smooth',block:'nearest'}),320);
+      }
+    });
+  });
+
+  /* Kartu 2: reaktan & produk */
+  const rpOut=document.getElementById('rpOut');
+  document.querySelectorAll('#rpEq .acc-chip').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('#rpEq .acc-chip').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    rpOut.innerHTML=b.dataset.r==='reaktan'
+      ? `<b>${b.dataset.f}</b> adalah <b>reaktan</b>: zat awal yang bereaksi. Letaknya di kiri panah.`
+      : `<b>${b.dataset.f}</b> adalah <b>produk</b>: zat baru hasil reaksi. Letaknya di kanan panah.`;
+  }));
+
+  /* Kartu 3: kata vs rumus */
+  document.querySelectorAll('.acc-seg [data-v]').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.acc-seg [data-v]').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    document.getElementById('peEq').textContent=b.dataset.v==='kata'
+      ? 'hidrogen + klorin → hidrogen klorida'
+      : 'H₂ + Cl₂ → HCl';
+    document.getElementById('peOut').innerHTML=b.dataset.v==='kata'
+      ? 'Tanda <b>+</b> artinya "bereaksi dengan", tanda <b>→</b> artinya "menghasilkan".'
+      : 'Rumus kimia lebih singkat dan dipakai di seluruh dunia. Perhatikan: persamaan ini <b>belum setara</b> (H₂ + Cl₂ → HCl), nanti kamu perbaiki di simulator!';
+  }));
+
+  /* Kartu 4: koefisien vs indeks */
+  const ciText={
+    coef:'<b>2 = koefisien.</b> Artinya ada <b>2 molekul</b> air. Koefisien boleh kamu ubah.',
+    h:'<b>H = hidrogen.</b> Rumus H₂O menunjukkan air tersusun dari unsur hidrogen dan oksigen.',
+    idx:'<b>₂ = angka indeks.</b> Artinya ada <b>2 atom H</b> dalam satu molekul air. Jangan diubah!',
+    o:'<b>O = oksigen.</b> Tanpa angka di kanan bawah, artinya 1 atom O dalam satu molekul.'
+  };
+  document.querySelectorAll('#ciEq .acc-chip').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('#ciEq .acc-chip').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    let t=ciText[b.dataset.k];
+    if(b.dataset.k==='coef'||b.dataset.k==='idx') t+='<br>Jumlah atom H seluruhnya = 2 × 2 = <b>4 atom</b>.';
+    document.getElementById('ciOut').innerHTML=t;
+  }));
+
+  /* Kartu 5: sebelum & sesudah */
+  const EQ={
+    before:{eq:'H₂ + O₂ → H₂O',rows:[['H',2,2],['O',2,1]]},
+    after:{eq:'2H₂ + O₂ → 2H₂O',rows:[['H',4,4],['O',2,2]]}
+  };
+  function showEq(k){
+    document.getElementById('eqEq').textContent=EQ[k].eq;
+    document.getElementById('eqBody').innerHTML=EQ[k].rows.map(([e,l,r])=>
+      `<tr><td>${e}</td><td>${l}</td><td>${r}</td><td class="${l===r?'ok':'no'}">${l===r?'✓ sama':'✗ beda'}</td></tr>`).join('');
+  }
+  document.querySelectorAll('.acc-seg [data-s]').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.acc-seg [data-s]').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); showEq(b.dataset.s);
+  }));
+  showEq('before');
+  updateProgress();
+})();
+</script>
+</body>
+</html>
